@@ -14,7 +14,6 @@
 .cr-magazine .bf-picks{display:block}
 .cr-magazine .cr-exact-products .bf-pick,.cr-magazine .cr-editorial-ideas .bf-pick{display:block!important;padding:42px 0!important;margin:0;border:0;border-bottom:1px solid #dce2e7;border-radius:0;background:transparent;box-shadow:none}
 .cr-magazine .cr-pick-heading{display:flex;align-items:baseline;gap:15px;margin-bottom:23px}
-.cr-magazine .cr-pick-heading .bf-pick-index{display:block;position:static;flex:0 0 auto;font-size:clamp(32px,3.5vw,43px);font-weight:800;line-height:1;color:#b17b00;width:auto;height:auto;padding:0;margin:0;border:0;background:transparent;box-shadow:none;transform:none}
 .cr-magazine .cr-pick-heading h2,.cr-magazine .cr-pick-heading h3{font-weight:800;font-size:clamp(25px,3vw,35px);line-height:1.2;letter-spacing:-.02em;margin:0;color:#213950}
 .cr-magazine .cr-exact-products .bf-pick-media,.cr-magazine .cr-editorial-ideas .bf-pick-media{display:flex;align-items:center;justify-content:center;width:100%;max-width:680px;height:auto!important;min-height:0;margin:0 0 24px;padding:24px;background:#f7f8fa!important;border:0;border-radius:0;aspect-ratio:4/3}
 .cr-magazine .cr-exact-products .bf-pick-media:empty{display:none;aspect-ratio:auto;padding:0;margin:0}
@@ -55,13 +54,6 @@
 .cr-magazine .cr-cms-guide .cr-pick-heading {
   align-items: flex-start;
 }
-.cr-magazine .cr-cms-guide .cr-pick-heading .bf-pick-index {
-  color: #233950;
-  background: #ffe381;
-  font-size: clamp(20px, 3vw, 29px);
-  padding: .3em .42em;
-  border-radius: 8px;
-}
 .cr-magazine .cr-cms-guide .bf-pick {
   scroll-margin-top: 110px;
 }
@@ -99,12 +91,25 @@
 .cr-magazine .cr-exact-products .cr-editorial-rationale {
   line-height: 1.6;
 }
-.cr-magazine .cr-exact-products .cr-magazine-pick .bf-pick-index {
-  background: #ffe381;
-  color: #14293f;
-  border-radius: 8px;
-  font-size: clamp(20px, 3vw, 29px);
+.cr-magazine .bf-pick .bf-pick-index {
+  display: inline-grid;
+  position: static;
+  flex: 0 0 auto;
+  place-items: center;
+  min-width: 2em;
+  width: auto;
+  height: auto;
+  margin: 0;
   padding: .3em .42em;
+  border: 1px solid var(--navy);
+  border-radius: 7px;
+  background: var(--yellow);
+  color: var(--navy);
+  font: 800 clamp(20px, 3vw, 29px) / 1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  box-shadow: none;
+  transform: none;
 }
 @media (max-width: 640px) {
   .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media:not(:empty)) {
