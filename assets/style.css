@@ -1431,6 +1431,7 @@ h1,h2{line-height:1.16}
   color: #ffe381;
 }
 .cr-home-feature h2 {
+  color: #ffe381;
   margin: 8px 0 12px;
   font-size: clamp(28px, 4vw, 52px);
   line-height: 1.06;
