@@ -1052,9 +1052,8 @@ html{scroll-padding-top:calc(var(--cr-nav-height) + 16px)}
  .bf-pick-retail .bf-shop-cta{padding:10px 11px;font-size:12px}
 }
 
-/* Numbering: the brand yellow without drop shadows or decorative underlines. */
+/* Keep numbering free of shadows and decorative underlines. */
 .bf-pick-index{
- color:#FFD43D!important;
  text-shadow:none!important;
  -webkit-text-stroke:0!important;
 }
