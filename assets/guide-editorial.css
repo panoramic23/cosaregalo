@@ -74,7 +74,7 @@
 /* Product overview above the longer advice in shopping guides. */
 .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media:not(:empty)) {
   display: grid!important;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr)!important;
   grid-template-areas: "title title" "photo shop" "photo copy";
   gap: 12px 24px;
   align-items: start;
@@ -108,7 +108,7 @@
 }
 @media (max-width: 640px) {
   .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media:not(:empty)) {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr)!important;
     grid-template-areas: "title" "photo" "shop" "copy";
     gap: 12px;
   }
