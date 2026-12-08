@@ -2,6 +2,26 @@
   "version": 1,
   "items": [
     {
+      "title": "6 regali per il papà che dice «ho già tutto»",
+      "slug": "idee-regalo-papa-dice-di-avere-tutto",
+      "path": "guide/idee-regalo-papa-dice-di-avere-tutto/index.html",
+      "category": "Idee regalo per papà",
+      "summary": "Se la sua lista dei desideri è sempre vuota, parti da una sua abitudine. Sei idee per chi viaggia, cucina con la musica o passa il weekend a costruire.",
+      "image": "assets/tech.webp",
+      "date": "2026-12-08",
+      "status": "published"
+    },
+    {
+      "title": "5 piccoli regali utili che entrano nella calza",
+      "slug": "piccoli-regali-utili-da-mettere-nella-calza",
+      "path": "guide/piccoli-regali-utili-da-mettere-nella-calza/index.html",
+      "category": "Piccoli regali",
+      "summary": "Cinque idee compatte per la calza, un pensierino di Natale o un regalo dell’ultimo minuto. Scegli in base a chi lo apre.",
+      "image": "assets/budget.webp",
+      "date": "2026-12-08",
+      "status": "published"
+    },
+    {
       "title": "5 libri per bambini: giocare, imparare e divertirsi senza schermi",
       "slug": "libri-attivita-bambini-gioca-impara",
       "path": "guide/libri-attivita-bambini-gioca-impara/index.html",

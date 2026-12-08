@@ -79,7 +79,7 @@ function productionRequest(req){
 }
 const indexPaths=[
  '/', '/offerte/', '/tipologie/', '/trova-regalo/', '/occasioni/', '/metodo/', '/privacy-policy/', '/cookie-policy/',
- '/guide/', '/guide/libri-attivita-bambini-gioca-impara/', '/guide/organizer-valigia-regalo/', '/guide/natale/', '/guide/benessere/', '/guide/sotto-30/', '/guide/tech/',
+ '/guide/', ' /guide/idee-regalo-papa-dice-di-avere-tutto/', ' /guide/piccoli-regali-utili-da-mettere-nella-calza/', '/guide/libri-attivita-bambini-gioca-impara/', '/guide/organizer-valigia-regalo/', '/guide/natale/', '/guide/benessere/', '/guide/sotto-30/', '/guide/tech/',
  '/guide/lettura/', '/guide/cuffie/', '/guide/cucina-poco-spazio/', '/guide/scrivania-pratica/', '/guide/giochi-creativi-bambini/', '/esplora/ricorrenze/', '/esplora/gusti/',
  '/esplora/sport/', '/esplora/cartoni/', '/esplora/stagioni/', '/tipologie/speaker-bluetooth/',
  '/tipologie/giochi-costruzioni/', '/tipologie/cofanetti-benessere/',

@@ -5,9 +5,9 @@ import {guideCatalog} from '../lib/guide-catalog.mjs';
 
 test('guide catalog has valid exact identifiers and editorial notes',()=>{
  const names=Object.keys(guideCatalog);
- assert.equal(names.length,10);
+ assert.ok(names.length>=12);
  for(const [slug,items] of Object.entries(guideCatalog)){
-  assert.ok(items.length>=2,slug);
+  assert.ok(items.length>=3,slug);
   const seen=new Set();
   for(const item of items){
    assert.match(item.asin,/^[A-Z0-9]{10}$/);

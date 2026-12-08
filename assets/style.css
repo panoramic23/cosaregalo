@@ -1393,7 +1393,7 @@ h1,h2{line-height:1.16}
 }
 .cr-home-feature {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
   overflow: hidden;
   border-radius: 14px;
   background: #14293f;
@@ -1432,9 +1432,13 @@ h1,h2{line-height:1.16}
 }
 .cr-home-feature h2 {
   color: #ffe381;
-  margin: 8px 0 12px;
-  font-size: clamp(28px, 4vw, 52px);
-  line-height: 1.06;
+  margin: 10px 0 16px;
+  max-width: 24ch;
+  font: 750 clamp(25px, 3.15vw, 44px) / 1.19 system-ui, sans-serif;
+  text-wrap: balance;
+  letter-spacing: -.012em;
+  -webkit-text-stroke: 0;
+  overflow-wrap: anywhere;
 }
 .cr-home-feature p {
   margin: 0 0 18px;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {checkArticle,escapeHtml,renderBody} from '../lib/article-cms.mjs';
 
-const sample={slug:'idee-regalo-viaggio',title:'Accessori da viaggio per un regalo utile',summary:'Prodotti e consigli concreti per chi viaggia spesso e cerca accessori davvero pratici.',body:'## Per chi viaggia\n\nUna buona scelta richiede attenzione allo spazio e al bagaglio.\n\nControlla le dimensioni.',category:'Viaggio',status:'draft',asins:'B0BTJ9WHL9'};
+const sample={slug:'idee-regalo-viaggio',title:'Accessori da viaggio per un regalo utile',summary:'Prodotti e consigli concreti per chi viaggia spesso e cerca accessori davvero pratici.',body:'## Per chi viaggia\n\nUna buona scelta richiede attenzione allo spazio e al bagaglio.\n\nControlla le dimensioni.',category:'Viaggio',status:'draft',asins:'B0BTJ9WHL9 B0BYWMLVG1 B0C3HCD34R'};
 test('editorial article validation enforces statuses and revisions',()=>{
  const one=checkArticle(sample);
  assert.equal(one.revision,1);assert.equal(one.status,'draft');assert.equal(one.publishedAt,null);
@@ -14,6 +14,9 @@ test('editorial article validation enforces statuses and revisions',()=>{
  assert.throws(()=>checkArticle({...sample,slug:'../bad'}));
  assert.throws(()=>checkArticle({...sample,asins:'NOTANASIN'}));
  assert.throws(()=>checkArticle({...sample,status:'deleted'}));
+ assert.throws(()=>checkArticle({...sample,status:'published',asins:'B0BTJ9WHL9 B0BTJ9WHL9 B0BYWMLVG1'}),/ARTICLE_NEEDS_THREE_PRODUCTS/);
+ const legacy={...published,asins:['B0BTJ9WHL9','B0BYWMLVG1']};
+ assert.equal(checkArticle({...sample,status:'published',asins:legacy.asins.join(' ')},legacy).asins.length,2);
 });
 test('editorial HTML escapes user input',()=>{
  assert.equal(escapeHtml('<script>alert("x")</script>'),'&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;');

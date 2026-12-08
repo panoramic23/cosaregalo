@@ -124,7 +124,7 @@ async function saveArticleForm(form){
   const result=await request('article-save',data);
   articleMessage('Articolo '+(result.article.status==='published'?'pubblicato':'salvato')+' correttamente. URL: /guide/'+result.article.slug+'/');
   form.hidden=true;await loadEditorial();
- }catch(e){articleMessage('Salvataggio non riuscito: '+e.message,true);}
+ }catch(e){articleMessage(e.message==='ARTICLE_NEEDS_THREE_PRODUCTS'?'Per pubblicare, inserisci almeno tre ASIN diversi.':'Salvataggio non riuscito: '+e.message,true);}
 }
 $('#newArticleButton').onclick=()=>{const form=$('#editorialArticleForm');form.reset();form.elements.namedItem('slug').readOnly=false;formValue(form,'revision',0);formValue(form,'status','draft');form.hidden=false;$('#editorialFormHeading').textContent='Nuovo articolo';form.scrollIntoView({block:'start',behavior:'smooth'});};
 $('#editorialCancelButton').onclick=()=>{$('#editorialArticleForm').hidden=true;};
