@@ -402,7 +402,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const technical=document.createElement('p');technical.className='cr-amazon-spec';
       const summary=specs[0].trim().replace(/\s+/g,' ');
       technical.textContent=(summary.length>170?summary.slice(0,166).replace(/\s+\S*$/,'')+'…':summary);
-      desc.append(technical);
+      (desc.querySelector('.cr-product-details')||desc).append(technical);
     }
     const buy=card.querySelector('.amazon-product-buy');
     const price=buy?.querySelector('.amazon-price');
@@ -418,7 +418,46 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    });
   }catch{/* Preserve the original editorial text and verified SiteStripe links. */}
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hydrateCuratedCategories);else hydrateCuratedCategories();
+ async function hydrateHomeProducts(){
+  const cards=[...document.querySelectorAll('.cr-home-product[data-guide][data-asin]')];
+  if(!cards.length||location.protocol==='file:'||window.COSAREGALO_OFFLINE)return;
+  await Promise.allSettled(cards.map(async card=>{
+   const response=await fetch('/api/guide-products?slug='+encodeURIComponent(card.dataset.guide),{cache:'no-store',signal:AbortSignal.timeout(20000)});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(data.source!=='amazon-creators-api'||!Array.isArray(data.items))return;
+   const product=data.items.find(item=>item.asin===card.dataset.asin);
+   const frame=card.querySelector('.cr-home-product-media');
+   if(!frame||!validMedia(product?.image))return;
+   const image=document.createElement('img');
+   image.alt='';
+   image.decoding='async';
+   image.fetchPriority='low';
+   image.addEventListener('load',()=>{
+    if(scheduleAmazonExpiry(frame,data.expiresAt))frame.replaceChildren(image);
+   },{once:true});
+   image.src=product.image;
+  }));
+ }
+ function compactProductNotes(){
+  for(const copy of document.querySelectorAll('.bf-type-page .amazon-product-desc')){
+   const notes=copy.querySelectorAll('.cr-category-audience,.cr-category-caveat');
+   if(!notes.length)continue;
+   const details=document.createElement('details');
+   details.className='cr-product-details';
+   const label=document.createElement('summary');
+   label.textContent='A chi regalarlo e cosa controllare';
+   details.append(label,...notes);
+   copy.append(details);
+  }
+ }
+ function hydrateProductImages(){
+  compactProductNotes();
+  hydrateCuratedCategories();
+  hydrateHomeProducts();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hydrateProductImages);
+ else hydrateProductImages();
 })();
 
 

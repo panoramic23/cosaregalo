@@ -70,3 +70,46 @@
     order: -1;
   }
 }
+
+/* Product overview above the longer advice in shopping guides. */
+.cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media:not(:empty)) {
+  display: grid!important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-areas: "title title" "photo shop" "photo copy";
+  gap: 12px 24px;
+  align-items: start;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick > .cr-pick-heading {
+  grid-area: title;
+  margin-bottom: 8px;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick > .bf-pick-media {
+  grid-area: photo;
+  margin: 0;
+  border-radius: 12px;
+  background: #eef4f9!important;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick > .bf-pick-shop {
+  grid-area: shop;
+  margin-bottom: 0;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick > .bf-pick-content {
+  grid-area: copy;
+}
+.cr-magazine .cr-exact-products .cr-editorial-rationale {
+  line-height: 1.6;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick .bf-pick-index {
+  background: #ffe381;
+  color: #14293f;
+  border-radius: 8px;
+  font-size: clamp(20px, 3vw, 29px);
+  padding: .3em .42em;
+}
+@media (max-width: 640px) {
+  .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "photo" "shop" "copy";
+    gap: 12px;
+  }
+}

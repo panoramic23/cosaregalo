@@ -1517,3 +1517,115 @@ h1,h2{line-height:1.16}
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.cr-home-heading {
+  position: relative;
+  padding-left: 17px;
+  border-left: 7px solid #ffdc65;
+}
+.cr-home-products {
+  margin-top: clamp(26px, 5vw, 48px);
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: 14px;
+  background: #eaf1f7;
+}
+.cr-home-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 20px);
+}
+.cr-home-product > a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  border-top: 4px solid #ffdc65;
+  background: #fff;
+  color: #14293f;
+}
+.cr-home-product > a:hover h3,
+.cr-home-product > a:focus-visible h3 {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.cr-home-product-media {
+  display: grid;
+  height: 158px;
+  padding: 12px;
+  place-items: center;
+  background: #fff9e6;
+}
+.cr-home-product-media:empty {
+  height: 62px;
+  background: repeating-linear-gradient(-40deg, #fff4cf 0 10px, #fff9e8 10px 20px);
+}
+.cr-home-product-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.cr-home-product-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 13px 15px 16px;
+}
+.cr-home-product h3 {
+  font-size: clamp(18px, 2.2vw, 24px);
+  line-height: 1.16;
+  margin: 3px 0 7px;
+}
+.cr-home-product p {
+  margin: 0 0 11px;
+  color: #40586b;
+  line-height: 1.45;
+}
+.cr-home-product-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  font-weight: 800;
+}
+.cr-home-card a {
+  border-bottom: 4px solid #ffdc65;
+}
+.cr-home-card .cr-home-topic,
+.cr-home-product .cr-home-topic {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #fff3c9;
+  color: #594000;
+}
+.bf-type-page .amazon-product {
+  border: 1px solid #dfe7ef!important;
+  border-left: 4px solid #ffdc65!important;
+  border-radius: 12px!important;
+  padding: 18px!important;
+}
+.bf-type-page .amazon-product-desc p {
+  max-width: 62ch;
+  line-height: 1.55;
+}
+@media (max-width: 760px) {
+  .cr-home-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cr-product-details {
+  border-top: 1px solid #dfe7ef;
+  padding-top: 8px;
+}
+.cr-product-details summary {
+  cursor: pointer;
+  color: #14293f;
+  font-weight: 800;
+}
+.bf-type-page .cr-product-details p:first-of-type {
+  margin-top: 10px!important;
+}
