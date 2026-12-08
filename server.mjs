@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {enforceGuidePresentation} from './lib/guide-presentation.mjs';
-import {editorialImage} from './lib/editorial-images.mjs';
+import {editorialImage,editorialCovers} from './lib/editorial-images.mjs';
 import {readFile, stat} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -256,6 +256,10 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
         html=html.replace('</head>','<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/></head>');
       }
       // Search metadata on the verified production domain only, not staging.
+      if(parts[0]==='admin'){
+        const options=Object.entries(editorialCovers).map(([path,label])=>'<option value="'+path+'">'+escapeHtml(label)+'</option>').join('');
+        html=html.replace('<!-- editorial-cover-options -->',options);
+      }
       const route='/'+parts.join('/')+(parts.length?'/':'');
       if(publicIndexable&&(editorialArticle||indexPaths.includes(route))){
         const canonical=canonicalSite+route;
@@ -408,14 +412,15 @@ async function handleEditorial(req,res,pathname){
   const bySlug=new Map(base.items.map(x=>[x.slug,x]));
   for(const a of Object.values(state)){
    if(a.status!=='published'){bySlug.delete(a.slug);continue;}
-   bySlug.set(a.slug,{title:a.title,slug:a.slug,path:'guide/'+a.slug+'/index.html',category:a.category,summary:a.summary,image:editorialImage(a.slug),date:a.publishedAt?.slice(0,10),status:'published'});
+   bySlug.set(a.slug,{title:a.title,slug:a.slug,path:'guide/'+a.slug+'/index.html',category:a.category,summary:a.summary,image:editorialImage(a.slug,a.cover),date:a.publishedAt?.slice(0,10),status:'published'});
   }
   const items=[...bySlug.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   if(pathname==='/guide'){
-   const cards=items.filter(a=>a.status==='published'&&/^guide\/[a-z0-9-]+\/index\.html$/.test(a.path)&&/^assets\/[a-z0-9-]+\.(webp|jpg|png)$/.test(a.image)).map(a=>{
+   const cards=items.filter(a=>a.status==='published'&&/^guide\/[a-z0-9-]+\/index\.html$/.test(a.path)&&(!a.image||/^assets\/[a-z0-9-]+\.(webp|jpg|png)$/.test(a.image))).map(a=>{
     const url='/'+a.path.replace(/index\.html$/,'');
     const title=escapeHtml(a.title);
-    return '<article class="guide-card"><a class="guide-img" href="'+url+'"><img loading="lazy" alt="Immagine editoriale per '+title+'" src="/'+a.image+'"></a><div class="guide-copy"><span class="eyebrow">'+escapeHtml(a.category)+'</span><h3><a href="'+url+'">'+title+'</a></h3><p>'+escapeHtml(a.summary)+'</p><a class="text-arrow" href="'+url+'">Leggi la guida →</a></div></article>';
+    const media=a.image?'<a class="guide-img" href="'+url+'"><img loading="lazy" alt="Immagine editoriale per '+title+'" src="/'+a.image+'"></a>':'';
+    return '<article class="guide-card">'+media+'<div class="guide-copy"><span class="eyebrow">'+escapeHtml(a.category)+'</span><h3><a href="'+url+'">'+title+'</a></h3><p>'+escapeHtml(a.summary)+'</p><a class="text-arrow" href="'+url+'">Leggi la guida →</a></div></article>';
    }).join('');
    const template=await readFile(resolve(root,'guide/index.html'),'utf8');
    const html=template.replace(/<div class="guide-grid">[\s\S]*?(?=<\/div><\/div><\/main>)/,()=>'<div class="guide-grid" data-server-rendered>'+cards);

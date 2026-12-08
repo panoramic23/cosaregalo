@@ -103,13 +103,13 @@ function start(){
    const article=document.createElement('article');article.className='home-news-card';
    const link=document.createElement('a');link.className='home-news-card-link';link.href=item.path;
    const media=document.createElement('div');media.className='home-news-card-image';
-   const img=document.createElement('img');img.loading='lazy';img.alt='Immagine illustrativa della guida '+item.category;img.src=item.image;media.append(img);
+   const img=document.createElement('img');img.loading='lazy';img.alt='Immagine illustrativa della guida '+item.category;if(item.image){img.src=item.image;media.append(img);}
    const body=document.createElement('div');body.className='home-news-card-body';
    const category=document.createElement('span');category.className='eyebrow';category.textContent=item.category;
    const title=document.createElement('h3');title.textContent=item.title;
    const desc=document.createElement('p');desc.textContent=item.summary;
    const action=document.createElement('span');action.className='home-news-card-action';action.textContent='Leggi la guida →';
-   body.append(category,title,desc,action);link.append(media,body);article.append(link);return article;
+   body.append(category,title,desc,action);if(item.image)link.append(media);link.append(body);article.append(link);return article;
   }
   if(location.protocol!=='file:'){
    fetch(latestTrack.dataset.feed||'assets/latest-news.json',{cache:'no-store'})
@@ -119,7 +119,7 @@ function start(){
      const goodPath=/^guide\/[a-z0-9-]+\/index\.html$/;
      const goodImage=/^assets\/[a-z0-9-]+\.(?:webp|png|svg)$/;
      const articles=feed.items.filter(x=>x&&x.status==='published'
-      &&goodPath.test(x.path)&&goodImage.test(x.image)
+      &&goodPath.test(x.path)&&(!x.image||goodImage.test(x.image))
       &&typeof x.title==='string'&&typeof x.summary==='string'&&typeof x.category==='string');
      if(!articles.length)return;
      articles.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -341,16 +341,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const safePath=/^guide\/[a-z0-9-]+\/index\.html$/;
    const safeImage=/^assets\/[a-z0-9-]+\.(webp|jpg|png)$/;
    const cards=[];
-   data.items.filter(x=>x.status==='published'&&safePath.test(x.path)&&safeImage.test(x.image)).forEach(a=>{
+   data.items.filter(x=>x.status==='published'&&safePath.test(x.path)&&(!x.image||safeImage.test(x.image))).forEach(a=>{
     const article=document.createElement('article');article.className='guide-card';
     const media=document.createElement('a');media.className='guide-img';media.href='/'+a.path;
-    const image=document.createElement('img');image.loading='lazy';image.alt='Immagine editoriale per '+a.title;image.src='/'+a.image;media.append(image);
+    const image=document.createElement('img');image.loading='lazy';image.alt='Immagine editoriale per '+a.title;if(a.image){image.src='/'+a.image;media.append(image);}
     const copy=document.createElement('div');copy.className='guide-copy';
     const category=document.createElement('span');category.className='eyebrow';category.textContent=a.category;
     const title=document.createElement('h3'),link=document.createElement('a');link.href='/'+a.path;link.textContent=a.title;title.append(link);
     const summary=document.createElement('p');summary.textContent=a.summary;
     const action=document.createElement('a');action.href='/'+a.path;action.className='text-arrow';action.textContent='Leggi la guida →';
-    copy.append(category,title,summary,action);article.append(media,copy);cards.push(article);
+    copy.append(category,title,summary,action);if(a.image)article.append(media);article.append(copy);cards.push(article);
    });
    // The feed is the publishing truth; legacy guides not in it remain accessible via other links.
    if(cards.length)hub.replaceChildren(...cards);
@@ -369,7 +369,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const data=await response.json(),items=Array.isArray(data.items)?data.items:[];
    const validPath=/^guide\/[a-z0-9-]+\/index\.html$/;
    const validImage=/^assets\/[a-z0-9-]+\.(webp|svg|png|jpg|jpeg)$/;
-   const candidates=items.filter(x=>x&&x.status==='published'&&validPath.test(x.path)&&validImage.test(x.image)
+   const candidates=items.filter(x=>x&&x.status==='published'&&validPath.test(x.path)&&(!x.image||validImage.test(x.image))
     &&typeof x.title==='string'&&typeof x.summary==='string'&&typeof x.category==='string');
    if(!candidates.length)return;
    // Undated legacy entries do not outrank guides with a verified publication date.
@@ -377,7 +377,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     .sort((a,b)=>String(b.item.date||'').localeCompare(String(a.item.date||'')||0)||(a.index-b.index))[0].item;
    const link=hero.querySelector('.hero-product'),image=hero.querySelector('.hero-image img');
    if(!link||!image)return;
-   link.href='/'+newest.path;image.src='/'+newest.image;image.alt='Immagine editoriale: '+newest.title;
+   link.href='/'+newest.path;
+   image.hidden=!newest.image;
+   if(newest.image){image.src='/'+newest.image;image.alt='Immagine editoriale: '+newest.title;}
    const name=hero.querySelector('.hero-product-text h2'),summary=hero.querySelector('.hero-product-text p'),category=hero.querySelector('.hero-product-text .micro');
    if(name)name.textContent=newest.title;
    if(summary)summary.textContent=newest.summary;

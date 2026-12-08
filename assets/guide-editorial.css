@@ -46,3 +46,27 @@
 .cr-magazine .cr-example p{font-size:17px;line-height:1.75}
 .cr-magazine .cr-example .bf-shop-cta{display:inline-flex;align-items:center;justify-content:center;background:#ffd43c;color:#213950;text-decoration:none;margin:8px 0}
 @media(max-width:700px){.cr-magazine .cr-example p{font-size:16px}.cr-magazine .cr-example h3{font-size:25px}}
+
+.cr-magazine .cr-cms-guide .bf-story-hero > img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.cr-magazine .cr-cms-guide .cr-pick-heading {
+  align-items: flex-start;
+}
+.cr-magazine .cr-cms-guide .cr-pick-heading .bf-pick-index {
+  color: #233950;
+  background: #ffe381;
+  font-size: clamp(20px, 3vw, 29px);
+  padding: .3em .42em;
+  border-radius: 8px;
+}
+.cr-magazine .cr-cms-guide .bf-pick {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 1050px) {
+  .cr-magazine .cr-cms-guide .cr-cms-index {
+    order: -1;
+  }
+}

@@ -102,7 +102,7 @@ async function openEditor(article){
   }catch(e){articleMessage('Impossibile importare il testo originale: '+e.message,true);return;}
  }
  $('#editorialFormHeading').textContent=(a.slug?'Modifica articolo: '+a.slug:'Nuovo articolo');
- for(const field of ['slug','category','title','summary','body','status','revision'])formValue(form,field,a[field]);
+ for(const field of ['slug','category','cover','title','summary','body','status','revision'])formValue(form,field,a[field]);
  formValue(form,'asins',Array.isArray(a.asins)?a.asins.join(', '):(a.asins||''));
  const noteLines=Object.entries(a.productNotes||{}).map(([asin,n])=>[asin,n.title,n.note].join(' | ')).join('\n');
  formValue(form,'productNotes',noteLines);
