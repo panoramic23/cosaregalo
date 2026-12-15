@@ -1,8 +1,13 @@
 (function(){const $=s=>document.querySelector(s);let token=sessionStorage.getItem('cr-admin-token')||'';const td=(el,txt)=>{const x=document.createElement('td');x.textContent=String(txt);el.append(x)};
-async function request(mode='dashboard',body){const r=await fetch('/api/admin'+(mode==='dashboard'?'':'?mode='+encodeURIComponent(mode)),{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});const data=await r.json();if(!r.ok)throw new Error(data.message||data.error||'Accesso non riuscito');return data;}
+async function request(mode='dashboard',body){const r=await fetch('/api/admin'+(mode==='dashboard'?'':'?mode='+encodeURIComponent(mode)),{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});const data=await r.json();if(!r.ok)throw Object.assign(new Error(data.message||data.error||'Accesso non riuscito'),{status:r.status});return data;}
 function renderRows(selector,rows){const out=$(selector);out.textContent='';if(!rows?.length){const tr=document.createElement('tr');td(tr,'Dati non ancora disponibili');td(tr,'—');out.append(tr);return;}rows.forEach(x=>{const tr=document.createElement('tr');td(tr,x.name);td(tr,x.count.toLocaleString('it-IT'));out.append(tr);});}
 function renderCalendar(calendar){const out=$('#adminCalendar');out.textContent='';const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');['Data','Ora','Titolo','Formato','Stato'].forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.append(th)});head.append(tr);table.append(head);const body=document.createElement('tbody');calendar.forEach(row=>{const tr=document.createElement('tr');[row.data,row.ora,row.titolo,row.formato,row.stato].forEach(x=>td(tr,x||'—'));body.append(tr)});table.append(body);out.append(table);}
-async function load(){const data=await request();$('#loginCard').hidden=true;$('#adminContent').hidden=false;$('#logout').hidden=false;const stats=[['Pagine viste',data.totals?.views??'N/D'],['Click Amazon',data.totals?.clicks??'N/D'],['Credenziali Amazon',data.status.amazonCreatorsApi?'Presenti · accesso da testare':'Da collegare'],['Statistiche',data.status.analytics==='connected'?'Attive':'Da collegare']];$('#adminStats').textContent='';stats.forEach(([name,value])=>{const card=document.createElement('div');card.className='admin-stat';const strong=document.createElement('strong');strong.textContent=typeof value==='number'?value.toLocaleString('it-IT'):value;const label=document.createElement('span');label.textContent=name;card.append(strong,label);$('#adminStats').append(card)});showWindows(data.windows);renderRows('#views',data.views);renderRows('#clicks',data.clicks);renderRows('#productViews',data.productViews);renderCalendar(data.editorial);await loadSiteStripe();await loadEditorial();await loadSocialPlan();$('#amazonReport').textContent=data.affiliate?`Ultimo report (${data.affiliate.period}): ${data.affiliate.clicks} clic · ${data.affiliate.orderedItems} ordinati · ${data.affiliate.earnings.toLocaleString('it-IT',{style:'currency',currency:'EUR'})} di commissioni. Inserito ${new Date(data.affiliate.updatedAt).toLocaleString('it-IT')}.`:'Nessun report Amazon Associates importato.';}
+async function load(){const data=await request();$('#loginCard').hidden=true;$('#adminContent').hidden=false;$('#logout').hidden=false;const stats=[['Pagine viste',data.totals?.views??'N/D'],['Click Amazon',data.totals?.clicks??'N/D'],['Credenziali Amazon',data.status.amazonCreatorsApi?'Presenti · accesso da testare':'Da collegare'],['Statistiche',data.status.analytics==='connected'?'Attive':'Da collegare']];$('#adminStats').textContent='';stats.forEach(([name,value])=>{const card=document.createElement('div');card.className='admin-stat';const strong=document.createElement('strong');strong.textContent=typeof value==='number'?value.toLocaleString('it-IT'):value;const label=document.createElement('span');label.textContent=name;card.append(strong,label);$('#adminStats').append(card)});try{showWindows(data.windows)}catch{document.getElementById('trafficWindows')?.remove()}
+ renderRows('#views',data.views);renderRows('#clicks',data.clicks);renderRows('#productViews',data.productViews);renderCalendar(data.editorial);await Promise.all([
+  loadSiteStripe().catch(()=>{const msg=$('#sitestripeResult');if(msg)msg.textContent='Configurazione non disponibile. Ricarica il pannello.';}),
+  loadEditorial().catch(()=>articleMessage('Archivio non disponibile. Ricarica il pannello.',true)),
+  loadSocialPlan()
+ ]);$('#amazonReport').textContent=data.affiliate?`Ultimo report (${data.affiliate.period}): ${data.affiliate.clicks} clic · ${data.affiliate.orderedItems} ordinati · ${data.affiliate.earnings.toLocaleString('it-IT',{style:'currency',currency:'EUR'})} di commissioni. Inserito ${new Date(data.affiliate.updatedAt).toLocaleString('it-IT')}.`:'Nessun report Amazon Associates importato.';}
 async function loadSocialPlan(){
  const tbody=$('#socialCalendarRows'),status=$('#socialCalendarStatus');
  if(!tbody||!status)return;
@@ -25,7 +30,7 @@ async function loadSiteStripe(){
  const h=document.createElement('h2');h.textContent='Link SiteStripe e modalità catalogo';
  const note=document.createElement('p');note.textContent='Incolla la configurazione JSON seguendo SITESTRIPE.md. Conferma solo link generati con SiteStripe e controllati sul prodotto o sulla ricerca corretti. Nessun prezzo o disponibilità viene importato.';
  const editor=document.createElement('textarea');editor.id='sitestripeConfig';editor.rows=18;editor.style.width='100%';editor.setAttribute('aria-label','Configurazione SiteStripe JSON');
- const button=document.createElement('button');button.textContent='Salva configurazione verificata';button.type='button';
+ const button=document.createElement('button');button.textContent='Salva configurazione verificata';button.type='button';button.disabled=true;
  const result=document.createElement('p');result.id='sitestripeResult';result.setAttribute('role','status');
  button.onclick=async()=>{try{const config=JSON.parse(editor.value);await request('sitestripe',config);await loadSiteStripe();result.textContent='Configurazione salvata e riletta.';}catch(e){result.textContent='Non salvata: '+e.message;}};
  panel.append(h,note,editor,button,result);$('#adminContent').prepend(panel);}
@@ -165,7 +170,10 @@ if(location.protocol==='file:'){
  $('#reportForm').hidden=true;$('#dealForm').hidden=true;
  const note=document.createElement('p');note.textContent='Funzioni di scrittura disattivate nella versione offline; saranno abilitate sul server dopo la configurazione della fase 2.';
  note.className='admin-note';$('#adminResult').append(note);
-}else if(token)load().catch(()=>sessionStorage.removeItem('cr-admin-token'));
+}else if(token)load().catch(err=>{
+ if(err.status===401)sessionStorage.removeItem('cr-admin-token');
+ $('#loginMessage').textContent=err.status===401?'Accedi di nuovo.':'Caricamento non riuscito. Ricarica la pagina.';
+});
 })();
 
 
@@ -179,7 +187,7 @@ function showWindows(windows){
  section.append(heading);
  for(const w of windows){
   const line=document.createElement('p');
-  const channels=Object.entries(w.sources).map(([name,value])=>name+' '+value).join(', ');
+  const channels=Object.entries(w.sources||{}).map(([name,value])=>name+' '+value).join(', ');
   line.textContent=w.from+' / '+w.to+' - '+(w.days?
     w.days+' giorni con dati, '+w.page_view+' pagine viste, '+w.product_view+' schede viste, '+w.amazon_click+' clic Amazon. Pagine con almeno un clic - '+(w.page_view?(100*w.clicked_page/w.page_view).toFixed(1)+'%':'N/D')+'. Origine delle visualizzazioni - '+(channels||'N/D'):
     'Dati non disponibili');
@@ -188,5 +196,5 @@ function showWindows(windows){
  const note=document.createElement('small');
  note.textContent='Solo eventi con consenso statistico. I giorni senza dati possono dipendere anche da assenza di misurazioni. I clic non sono acquisti.';
  section.append(note);
- $('#adminStats').after(section);
+ document.getElementById('adminStats')?.after(section);
 }

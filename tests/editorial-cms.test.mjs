@@ -31,3 +31,19 @@ test('navigation uses aligned chevrons and editor keeps article actions',async()
  for(const label of ['newArticleButton','editorialArticleForm','editorialArticles','editorialCancelButton'])assert.ok(html.includes(label));
  for(const mode of ['article-save','articles','amazon-getitems-test'])assert.ok(js.includes(mode));
 });
+
+test('dashboard renders traffic windows without private editor helpers',async()=>{
+ const vm=await import('node:vm');
+ const js=await readFile(new URL('../assets/admin.js',import.meta.url),'utf8');
+ const start=js.indexOf('function showWindows(');
+ assert.ok(start>0);
+ let section;
+ const document={
+  createElement:()=>({children:[],append(...items){this.children.push(...items)}}),
+  getElementById:id=>id==='adminStats'?{after:node=>{section=node}}:null
+ };
+ vm.runInNewContext(js.slice(start)+'\nshowWindows([{days:0},{days:1,page_view:2,clicked_page:1}])',{document});
+ assert.equal(section.id,'trafficWindows');
+ assert.match(section.children[1].textContent,/Dati non disponibili/);
+ assert.match(section.children[2].textContent,/50.0%/);
+});
