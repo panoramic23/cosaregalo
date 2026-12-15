@@ -14,7 +14,13 @@ Sito editoriale italiano per idee regalo, guide shopping e confronti, su **SiteG
 ## Stato Amazon e affiliazione
 Le **otto pagine di tipologia** contengono **48 link SiteStripe forniti dal titolare** (40 verso prodotti con ASIN, 8 verso risultati di ricerca Amazon.it), tracking ID `230b7-21`. Sono link inseriti **nell'HTML**; non sono automaticamente collegati al registro API Redis/JSON. Per revocarli o sostituirli si modifica la pagina sorgente e si ridistribuisce. **L'editor SiteStripe dell'admin controlla il catalogo API, non i 48 link HTML statici.** Vedi [SITESTRIPE.md](SITESTRIPE.md).
 
-Le guide usano selezioni curate via GetItems e fallback editoriale. Le copertine sono illustrative; le foto nelle schede sono fotografie del modello soltanto quando restituite dall’API. Cucina conserva tre esempi con fonte produttore, separati dalla migrazione API.
+Il catalogo predefinito usa SiteStripe. In questa modalità le pagine pubbliche saltano le richieste di foto, offerte e prezzi alla Creators API. Le guide riutilizzano i collegamenti esistenti solo per lo stesso ASIN e modello. Le immagini illustrative restano distinte dalle foto dei prodotti.
+
+Nel CMS, per aggiungere una scheda con foto autorizzata, compila il commento per ASIN e il campo “Link e foto verificati per modello”. Usa una riga per prodotto nel formato seguente.
+
+`ASIN | link Amazon.it completo di tag | URL diretto foto | URL fonte | credito | data, verifica e autorizzazione`
+
+Verifica manualmente identità, variante, acquistabilità in Italia e permesso di pubblicare la foto in questo contesto. Usa URL HTTPS stabili senza parametri per fonte e foto, senza contenuti prelevati da Amazon. L’ultima colonna resta privata nel CMS. Le modifiche editoriali sono salvate in MySQL con la revisione dell’articolo. Il campo non modifica i link originali delle tipologie.
 
 La Creators API può non essere idonea. **Nessun prezzo, disponibilità, recensione, test o sconto va inventato.** Le super offerte richiedono verifiche prima della pubblicazione.
 

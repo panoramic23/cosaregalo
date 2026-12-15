@@ -131,7 +131,7 @@ $('cr-shop').addEventListener('error',event=>{
  if(imgs[i]!==fallback[i]){imgs[i]=fallback[i];refreshPhotos()}
  else {imgs[i]='';event.target.parentNode.innerHTML=illustration(Number(i))}
 },true);
-loadPhotos().catch(()=>{});
+if(!document.documentElement.hasAttribute('data-manual-catalog'))loadPhotos().catch(()=>{});
 
 
 })();

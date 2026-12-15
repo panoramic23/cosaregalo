@@ -1,4 +1,5 @@
-import {shoppingGuide,landing,feed} from './lib/shopping.mjs';
+import {readConfig} from './lib/sitestripe.mjs';
+import {shoppingGuide,landing,feed,manualLayout} from './lib/shopping.mjs';
 import http from 'node:http';
 import {enforceGuidePresentation} from './lib/guide-presentation.mjs';
 import {editorialImage,editorialCovers} from './lib/editorial-images.mjs';
@@ -380,7 +381,11 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
           +'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/></head>');
       }
       if(parts[0]==='guide'&&parts.length===2)html=shoppingGuide(enforceGuidePresentation(html,parts[1]),parts[1],guideState);
-      if(!['admin','calendario'].includes(parts[0]))html=html.replace('</head>','<link rel="stylesheet" href="/assets/affiliate.css"></head>');
+      if(!['admin','calendario'].includes(parts[0])){
+        const {mode}=await readConfig();
+        if(mode!=='api')html=manualLayout(html,parts[0]);
+        html=html.replace('</head>','<link rel="stylesheet" href="/assets/affiliate.css"></head>');
+      }
       if(!['admin','calendario'].includes(parts[0])){
         const mark='<span class="shop-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18V7H3zM5 11v10h14V11M12 7v14M12 7C1 7 6-4 12 7c7-11 11 0 0 0"/></svg>Cosa<span>Regalo</span></span>';
         html=html.replace(/<img[^>]*src="[^"]*assets\/logo.webp"[^>]*>/g,()=>mark)

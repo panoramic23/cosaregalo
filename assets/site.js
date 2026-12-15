@@ -132,7 +132,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    card.append(frame,info,buy);list.append(card);
   });if(list.children.length){root.replaceChildren(list);return true}return false;
  }
- async function hydrate(){if(location.protocol==='file:'||window.COSAREGALO_OFFLINE||document.querySelector('.bf-type-page'))return;
+ async function hydrate(){if(document.documentElement?.hasAttribute('data-manual-catalog')||location.protocol==='file:'||window.COSAREGALO_OFFLINE||document.querySelector('.bf-type-page'))return;
   await Promise.all(Array.from(document.querySelectorAll('.amazon-group')).map(async sec=>{
    const root=sec.querySelector('.amazon-products'),status=sec.querySelector('.amazon-api-note');if(!root)return;
    if(!root.dataset.editorial)root.dataset.editorial=root.innerHTML;
@@ -213,6 +213,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   note.textContent=state==='loading'?'Stiamo caricando le foto dei prodotti.':state==='partial'?'Alcune foto non sono disponibili al momento.':'Le foto dei prodotti non sono disponibili al momento. Puoi comunque leggere le idee e i consigli qui sotto.';
  }
  async function hydrateExactGuide(){
+  if(document.documentElement?.hasAttribute('data-manual-catalog'))return;
   const root=document.querySelector('.cr-exact-products[data-guide-slug]');
   if(!root||root.dataset.hydrated==='1')return;
   const slug=root.dataset.guideSlug;
@@ -453,6 +454,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  function hydrateProductImages(){
   compactProductNotes();
+  if(document.documentElement?.hasAttribute('data-manual-catalog'))return;
   hydrateCuratedCategories();
   hydrateHomeProducts();
  }
@@ -496,3 +498,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+// Keep the description and direct link if a publisher moves a licensed photo.
+document.addEventListener('error',event=>{
+ if(event.target.matches?.('img.editorial-product-photo'))event.target.closest('.cr-asin-media')?.replaceChildren();
+},true);

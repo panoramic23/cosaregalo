@@ -102,7 +102,7 @@ async function openEditor(article){
   }catch(e){articleMessage('Impossibile importare il testo originale: '+e.message,true);return;}
  }
  $('#editorialFormHeading').textContent=(a.slug?'Modifica articolo: '+a.slug:'Nuovo articolo');
- for(const field of ['slug','category','cover','title','summary','body','status','revision'])formValue(form,field,a[field]);
+ for(const field of ['slug','category','cover','title','summary','body','productSources','status','revision'])formValue(form,field,a[field]);
  formValue(form,'asins',Array.isArray(a.asins)?a.asins.join(', '):(a.asins||''));
  const noteLines=Object.entries(a.productNotes||{}).map(([asin,n])=>[asin,n.title,n.note].join(' | ')).join('\n');
  formValue(form,'productNotes',noteLines);
@@ -124,7 +124,16 @@ async function saveArticleForm(form){
   const result=await request('article-save',data);
   articleMessage('Articolo '+(result.article.status==='published'?'pubblicato':'salvato')+' correttamente. URL: /guide/'+result.article.slug+'/');
   form.hidden=true;await loadEditorial();
- }catch(e){articleMessage(e.message==='ARTICLE_NEEDS_THREE_PRODUCTS'?'Per pubblicare, inserisci almeno tre ASIN diversi.':'Salvataggio non riuscito: '+e.message,true);}
+ }catch(e){
+  const messages={
+   ARTICLE_NEEDS_THREE_PRODUCTS:'Per pubblicare, inserisci almeno tre ASIN diversi.',
+   INVALID_PRODUCT_SOURCES:'Verifica le sei colonne e inserisci un solo riferimento per ASIN con commento.',
+   INVALID_SITESTRIPE_LINK:'Controlla ASIN e tag 230b7-21 nel link diretto Amazon.it. Rimuovi i parametri della ricerca.',
+   INVALID_PRODUCT_URL:'Inserisci URL HTTPS completi senza credenziali.',
+   PHOTO_SOURCE_REQUIRED:'Controlla foto, fonte, credito e annotazione sui diritti. Non usare foto Amazon.'
+  };
+  articleMessage(messages[e.message]||'Salvataggio non riuscito: '+e.message,true);
+ }
 }
 $('#newArticleButton').onclick=()=>{const form=$('#editorialArticleForm');form.reset();form.elements.namedItem('slug').readOnly=false;formValue(form,'revision',0);formValue(form,'status','draft');form.hidden=false;$('#editorialFormHeading').textContent='Nuovo articolo';form.scrollIntoView({block:'start',behavior:'smooth'});};
 $('#editorialCancelButton').onclick=()=>{$('#editorialArticleForm').hidden=true;};

@@ -118,3 +118,45 @@
     gap: 12px;
   }
 }
+
+.cr-magazine .cr-exact-products .bf-pick-media:has(.editorial-product-photo) {
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1rem;
+}
+.cr-magazine .cr-exact-products .bf-pick-media img.editorial-product-photo {
+  min-height: 0;
+  object-fit: contain;
+  flex: 1 1 auto;
+}
+.cr-magazine .cr-exact-products .bf-pick-media img[src^="/assets/gioca-impara-"] {
+  width: auto!important;
+  height: auto!important;
+  max-width: 100%;
+  flex: none;
+}
+.cr-magazine .photo-credit {
+  font: 500 .85rem/1.35 system-ui, sans-serif;
+  color: #102547;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+/* Original paperback thumbnails are 68 px wide. Keep them at native resolution. */
+.cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media img[src^="/assets/gioca-impara-"]) {
+  display: grid!important;
+  grid-template-columns: 94px minmax(0,1fr)!important;
+  grid-template-areas: "title title" "photo shop" "copy copy"!important;
+  align-items: center;
+  gap: 14px;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick > .bf-pick-media:has(img[src^="/assets/gioca-impara-"]) {
+  aspect-ratio: auto!important;
+  min-height: 112px!important;
+  height: auto!important;
+  padding: 10px!important;
+}
+.cr-magazine .cr-exact-products .cr-magazine-pick:has(img[src^="/assets/gioca-impara-"]) .bf-shop-cta {
+  min-width: 0;
+  white-space: normal;
+}
