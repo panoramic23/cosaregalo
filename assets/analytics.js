@@ -19,10 +19,35 @@
   return null;
  }
  const allowed=()=>read()?.statistics===true;
+ function channel(){
+  const src=new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+  if(['instagram','facebook','pinterest','tiktok','newsletter'].includes(src))return src;
+  let ref;
+  try{ref=new URL(document.referrer).hostname}catch{return 'direct'}
+  if(ref===location.hostname)return 'internal';
+  for(const name of ['google','bing','facebook','pinterest','instagram','tiktok']){
+   if(ref.split('.').includes(name))return name;
+  }
+  return 'referral';
+ }
  const sent=new Set(),observed=new WeakSet();
- function send(type,product){
+ const cards='.amazon-product,.verified-deal,.product-card,.demo-product,.cr-specific-pick,.cr-example,[data-shopping-item]';
+ const label=el=>(el?.dataset.productName||el?.querySelector('h3,h2')?.textContent?.trim()||'Prodotto Amazon').slice(0,140);
+ let pageCounted=false,clicked=false;
+ function send(type,product,card,anchor){
   if(!allowed())return;
-  const payload={type,path:location.pathname,product};
+  if(type==='page_view'&&pageCounted)return;
+  if(type==='page_view')pageCounted=true;
+  const path=location.pathname;
+  const payload={type,path,product,channel:channel()};
+  if(type==='amazon_click'&&!clicked){payload.firstClick=true;clicked=true}
+  if(card){
+   const asin=card.dataset.asin||anchor?.pathname?.match(/\/dp\/([A-Z0-9]{10})/)?.[1]||'';
+   const position=Array.from(document.querySelectorAll(cards)).indexOf(card)+1;
+   const source=anchor?.dataset.affiliateSource||(anchor?.pathname==='/s'?'model_search':'amazon');
+   window.dataLayer=window.dataLayer||[];
+   window.dataLayer.push({event:type,page_path:path,product_name:product,asin,position,cta:source});
+  }
   try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).catch(()=>{});}catch{}
  }
  function store(statistics,marketing){
@@ -54,13 +79,13 @@
   document.body.append(aside);
  }
  const observer=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
-  for(const entry of entries){if(!entry.isIntersecting)continue;const el=entry.target;const name=el.querySelector('h3')?.textContent?.trim();
-   if(name&&!sent.has(name)){sent.add(name);send('product_view',name.slice(0,140));}observer.unobserve(el);}
- },{threshold:.6}):null;
+  for(const entry of entries){if(!entry.isIntersecting||entry.intersectionRatio<.2||!allowed())continue;const el=entry.target;const name=label(el);
+   if(name&&!sent.has(name)){sent.add(name);send('product_view',name,el,el.querySelector('a[href*="amazon.it"]'));}observer.unobserve(el);}
+ },{threshold:.2}):null;
  function scan(){
   // Do not mark products as already viewed while tracking consent is absent.
   if(!observer||!allowed())return;
-  document.querySelectorAll('.amazon-product,.verified-deal').forEach(el=>{if(!observed.has(el)){observed.add(el);observer.observe(el);}});
+  document.querySelectorAll(cards).forEach(el=>{if(!observed.has(el)){observed.add(el);observer.observe(el);}});
  }
  function setup(){
   banner();if(allowed())send('page_view');scan();
@@ -71,8 +96,8 @@
    const a=e.target.closest('a[href]');if(!a)return;
    try{const host=new URL(a.href).hostname;
     if(host==='amazon.it'||host.endsWith('.amazon.it')){
-     const card=a.closest('.amazon-product,.verified-deal,.product-card,.demo-product');
-     send('amazon_click',(card?.querySelector('h3')?.textContent?.trim()||'Prodotto Amazon').slice(0,140));
+     const card=a.closest(cards);
+     send('amazon_click',label(card),card,a);
     }
    }catch{}
   });

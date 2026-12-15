@@ -168,7 +168,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     link.href=url.toString();
     link.target='_blank';
     link.rel='sponsored nofollow noopener';
-    link.textContent=link.hasAttribute('data-amazon-model')?'Cerca questo modello su Amazon ↗':'Cerca prodotti su Amazon ↗';
+    link.textContent=link.hasAttribute('data-amazon-model')?'Cerca questo modello su Amazon':'Cerca prodotti su Amazon';
     link.setAttribute('aria-label','Cerca '+query+' su Amazon tramite link affiliato');
     const note=link.closest('.bf-pick-retail')?.querySelector('.bf-pick-market-note');
     if(note)note.textContent='Link affiliato · risultati di ricerca Amazon. Prezzi e disponibilità sul negozio.';
@@ -264,7 +264,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      desc.textContent=feature.length>160?feature.slice(0,157).replace(/\s+\S*$/,'')+'…':feature;
     }
     if(price)price.textContent=p.price||'';
-    if(buy&&validAmazon(p.url)){buy.href=p.url;buy.textContent='Vedi su Amazon';buy.rel='sponsored nofollow noopener noreferrer';}
+    if(buy&&validAmazon(p.url)){buy.setAttribute?.('data-affiliate-source','creators');buy.href=p.url;buy.textContent='Vedi su Amazon';buy.rel='sponsored nofollow noopener noreferrer';}
     if(note)note.textContent=p.price?'Prezzo rilevato '+new Date(data.checkedAt).toLocaleString('it-IT')+'. Controlla il prezzo finale su Amazon.':'Controlla variante, prezzo e disponibilità su Amazon.';
     if(p.availability){let availability=card.querySelector('.cr-asin-availability');if(!availability){availability=document.createElement('small');availability.className='cr-asin-availability';note?.before(availability)}availability.textContent=p.availability;}
    });

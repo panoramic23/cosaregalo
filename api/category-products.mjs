@@ -1,7 +1,7 @@
 import {categoryEditorial} from '../lib/category-editorial.mjs';
 import {readConfig} from '../lib/sitestripe.mjs';
 import {matchesEditorialProduct} from '../lib/product-identity.mjs';
-import {getCreatorsToken,normalizeCreatorItem,amazonFreshness,AMAZON_CACHE_TTL_MS,cacheAmazonResult} from './products.mjs';
+import {getItems,getCreatorsToken,normalizeCreatorItem,amazonFreshness,AMAZON_CACHE_TTL_MS,cacheAmazonResult} from './products.mjs';
 
 const market='www.amazon.it';
 const cache=new Map();
@@ -23,7 +23,7 @@ export default async function categoryProducts(req,res){
   const asinList=Object.keys(selected),results=[];
   const headers={Authorization:'Bearer '+token+(version.startsWith('2.')?', Version '+version:''),'Content-Type':'application/json','x-marketplace':market};
   for(let i=0;i<asinList.length;i+=10){
-   const response=await fetch('https://creatorsapi.amazon/catalog/v1/getItems',{
+   const response=await getItems('https://creatorsapi.amazon/catalog/v1/getItems',{
     method:'POST',headers,signal:AbortSignal.timeout(15000),
     body:JSON.stringify({marketplace:market,partnerTag,itemIds:asinList.slice(i,i+10),itemIdType:'ASIN',
      resources:['images.primary.large','images.primary.medium','itemInfo.title','itemInfo.features',

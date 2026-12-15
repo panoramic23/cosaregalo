@@ -2,10 +2,10 @@
   "site": "CosaRegalo",
   "platform": "Node.js su SiteGround",
   "timezone": "Europe/Rome",
-  "editorial_cadence_hours": 48,
-  "daily_articles": 0.5,
+  "editorial_cadence_hours": 24,
+  "daily_articles": 1,
   "slots": [
-    "09:00"
+    "08:00"
   ],
   "publication_mode": "automatic_after_checks",
   "quality_gates": [

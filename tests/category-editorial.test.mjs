@@ -38,8 +38,9 @@ test('exact category product feed cannot be replaced with SearchItems',async()=>
  assert.ok(!api.includes('/searchItems'));
 });
 test('editorial cadence and publication statuses are consistent',async()=>{
- assert.equal(settings.editorial_cadence_hours,48);
+ assert.equal(settings.editorial_cadence_hours,24);
  assert.equal(settings.ready_for_unattended_publication,false);
+ // Preserve the archived November schedule, independently of current cadence.
  assert.ok(calendar.length>=7);
  for(let i=0;i<calendar.length;i++){
   assert.match(calendar[i].stato,/NON PUBBLICATO/);

@@ -1,0 +1,263 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Poppins:wght@700&display=swap');
+:root{--navy:#102547;--navy2:#0a1c38;--ink:#102547;--title:Poppins,Arial,sans-serif;--text:'DM Sans',Arial,sans-serif}
+body .top-header,body .announcement,body .site-footer{background:#102547!important}
+body .top-header .top-search button{background:#ffd639!important;color:#102547!important}
+body .top-header .header-actions a{color:white}
+main h1, main h2, main h3, .cr-magazine .cr-pick-heading :is(h2,h3){font-family:Poppins,Arial,sans-serif!important;letter-spacing:-.03em}
+.cr-magazine .bf-story-body .cr-summary{padding:14px 18px;border:1px solid #d6e0ed;background:#f3f7fd;color:#102547;border-radius:12px;margin:15px 0}
+.cr-summary summary{cursor:pointer;font-weight:700}
+.cr-summary ol{padding-left:1.4em}
+.cr-summary li+li{margin-top:9px}
+.cr-summary small{display:block;color:#3e536b}
+.cr-summary a{font-weight:bold;text-decoration:underline}
+body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;color:#102547!important;border-radius:10px}
+.site-footer>.cr-socials{justify-content:center;padding-bottom:24px}
+#cr-shop{background:#fff}
+#cr-shop .gift-hero{position:relative}
+#cr-shop .shop-links{margin:40px 0 0;padding:24px;background:#edf5ff;border-radius:14px}
+#cr-shop .shop-links h2{margin-bottom:13px;font-size:23px}
+#cr-shop .shop-links a{display:inline-block;margin:4px;padding:8px 14px;border:1px solid #cfdaeb;background:white;border-radius:24px;font-weight:bold;font-size:14px}
+#cr-shop .shop-links a:hover{border-color:currentColor}
+#cr-shop .thumb{position:relative}
+#cr-shop .thumb small{background:#fff;color:#40546c;font-size:11px;position:absolute;bottom:0;padding:2px 6px;border-radius:6px}
+#cr-shop .guides a{min-width:0}
+#cr-shop .card .name{overflow-wrap:anywhere}
+#cr-shop .brand{color:white}
+#cr-shop dialog{margin:auto}
+#cr-shop .card .thumb img{max-width:100%}
+#cr-shop .thumb:has(small) img{object-fit:cover;border-radius:9px}
+#cr-shop :is(button,input,select){min-height:0}
+#cr-shop :is(.title,.row,.grid,.card,.actions){margin-block-start:0}
+#cr-shop .title{margin-top:30px}
+#cr-shop h1,#cr-shop h2,#cr-shop h3{line-height:1.15!important}
+
+#cr-shop{--n:#102547;--b:#102547;--y:#ffd639;--l:#dbe2ed;--g:#51627a}
+#cr-shop *{box-sizing:border-box}
+#cr-shop{margin:0;color:var(--n);font:16px/1.45 "DM Sans",Arial,sans-serif}
+#cr-shop .wrap{width:min(90%,1250px);margin:auto}
+#cr-shop a,#cr-shop button,#cr-shop select,#cr-shop input{font:inherit;color:inherit;text-decoration:none}
+#cr-shop button,#cr-shop select{cursor:pointer}
+#cr-shop button,#cr-shop input,#cr-shop select{border:none;background:none;padding:0;min-width:0}
+#cr-shop button,#cr-shop a{touch-action:manipulation}
+#cr-shop button:focus-visible,#cr-shop a:focus-visible{outline:3px solid #ff9922;outline-offset:3px}
+#cr-shop svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#cr-shop h1,#cr-shop h2,#cr-shop h3,#cr-shop p{margin:0}
+#cr-shop h1,#cr-shop h2,#cr-shop h3,#cr-shop .brand{font:700 32px/1.15 Poppins,Arial;letter-spacing:-.04em}
+#cr-shop header,#cr-shop footer{background:var(--n);color:white}
+#cr-shop .row,#cr-shop .brand,#cr-shop .search,#cr-shop .act,#cr-shop .find,#cr-shop .button,#cr-shop .line,#cr-shop nav,#cr-shop .actions,#cr-shop .title,#cr-shop .filters,#cr-shop .label,#cr-shop .comparison,#cr-shop .more,#cr-shop .tools{display:flex;align-items:center}
+#cr-shop .row,#cr-shop .title,#cr-shop .line,#cr-shop nav{justify-content:space-between}
+#cr-shop .row{height:82px;gap:40px}
+#cr-shop .brand{font-size:30px;letter-spacing:-1.6px}
+#cr-shop .brand span{color:var(--y)}
+#cr-shop .brand svg{color:var(--y);width:38px;height:38px;margin-right:10px;transform:rotate(-9deg)}
+#cr-shop .search{flex:1;background:#fff;color:var(--n);border-radius:9px;padding-left:17px;max-width:570px;overflow:hidden}
+#cr-shop .search input{width:100%;height:45px;outline:none}
+#cr-shop .search:focus-within{box-shadow:0 0 0 3px #8cb4ff}
+#cr-shop .search button{height:45px;width:54px;background:var(--y);display:grid;place-items:center}
+#cr-shop .actions{gap:26px}
+#cr-shop .act{gap:9px;font-weight:bold;font-size:15px;position:relative}
+#cr-shop .act svg{width:23px;height:23px}
+#cr-shop .act:hover{color:var(--y)}
+#cr-shop .act b:not(:empty){border-radius:50%;background:var(--y);color:var(--n);font-size:11px;width:17px;position:absolute;left:13px;top:-7px}
+#cr-shop nav{gap:22px;overflow:auto;scrollbar-width:none;white-space:nowrap;height:55px}
+#cr-shop nav button,#cr-shop nav a{flex:none;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:8px}
+#cr-shop nav button:hover,#cr-shop nav a:hover,#cr-shop .more:hover,#cr-shop .name:hover{color:var(--b)}
+#cr-shop nav svg{width:19px;height:19px}
+#cr-shop .blue{color:var(--b)}
+#cr-shop .gift-hero{background:linear-gradient(110deg,#edf5ff 30%,#dcecff 77%,#d2e6ff);overflow:hidden}
+#cr-shop .gift-hero .wrap{position:relative;display:flex;align-items:center;min-height:312px;padding:38px 0}
+#cr-shop .gift-hero img{position:absolute;height:106%;width:44%;object-fit:contain;right:-1%;bottom:-9%;z-index:0}
+#cr-shop .gift-hero article{z-index:1;max-width:64%}
+#cr-shop h1{font-size:clamp(38px,3.8vw,56px);letter-spacing:-.055em;line-height:1.12}
+#cr-shop h1 span{color:var(--b);position:relative}
+#cr-shop h1 span svg{position:absolute;bottom:0;left:0;width:100%;height:10%;color:#ffcb18;stroke-width:7;z-index:-1}
+#cr-shop .gift-hero p{margin:13px 0 24px;font-size:19px;color:#374d69}
+#cr-shop .find{gap:12px}
+#cr-shop .find label{display:flex;align-items:center;background:white;border-radius:9px;border:1px solid #ccd9ed;padding:0 15px;gap:11px;position:relative}
+#cr-shop .find label>svg:first-child{color:#315a9a}
+#cr-shop .find label>svg:last-child{width:14px;pointer-events:none;position:absolute;right:13px}
+#cr-shop .find select{appearance:none;height:55px;min-width:150px;flex:1;padding-right:24px;font-weight:bold;font-size:16px}
+#cr-shop .find label:nth-child(2) select{min-width:123px}
+#cr-shop .button,#cr-shop .comparison{justify-content:center;gap:10px;font-weight:700;line-height:1.2}
+#cr-shop .button{background:var(--b);color:white;border-radius:9px;height:56px;padding:0 23px}
+#cr-shop .button:hover{background:#063c9a}
+#cr-shop .button svg{width:18px}
+#cr-shop .note{font-size:13px;color:var(--g);padding:16px 0;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--l)}
+#cr-shop .note svg{width:16px;height:16px}
+#cr-shop .title{margin:31px 0 22px;gap:15px}
+#cr-shop .filters{gap:9px;overflow:auto;scrollbar-width:none;white-space:nowrap}
+#cr-shop .filters button,#cr-shop .tag{font-weight:bold;border-radius:25px;border:1px solid var(--l);padding:8px 17px;font-size:14px}
+#cr-shop .filters button:hover{border-color:var(--b)}
+#cr-shop .filters .active{background:var(--n);color:white;border-color:var(--n)}
+#cr-shop .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+#cr-shop .card{padding:16px 18px 0;display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;background:white;box-shadow:0 3px 10px #0e345708;min-width:0}
+#cr-shop .card:hover{border-color:#a6bad7;box-shadow:0 7px 25px #0e34570c}
+#cr-shop .label{font-weight:bold;font-size:12px;background:var(--bg);color:var(--fg);padding:5px 10px;border-radius:6px;gap:5px}
+#cr-shop .label svg{width:15px;height:15px}
+#cr-shop .heart{width:33px;height:33px;display:grid;place-items:center;color:#455875}
+#cr-shop .heart.selected svg{color:#d2294d;fill:#d2294d}
+#cr-shop .thumb{display:grid;place-items:center;height:clamp(158px,13vw,191px);margin:7px 0 12px;width:100%}
+#cr-shop .thumb img{height:100%;width:100%;object-fit:contain;min-height:0;transition:.2s}
+#cr-shop .thumb{grid-template-rows:100%;grid-template-columns:minmax(0,1fr)}
+#cr-shop .thumb:hover img{transform:scale(1.04)}
+#cr-shop .name{display:block;text-align:left;font:700 20px/1.22 Poppins,Arial,sans-serif;letter-spacing:-.04em}
+#cr-shop .category{color:var(--b);font-weight:bold;text-transform:uppercase;letter-spacing:.085em;font-size:11px;margin-bottom:6px}
+#cr-shop .card p{margin:9px 0 18px;font-size:15px;color:var(--g);flex:1}
+#cr-shop .amazon{background:var(--y);color:#15233a;width:100%;height:44px;font-size:15px;padding:0 6px;gap:8px}
+#cr-shop .amazon:hover,#cr-shop .search button:hover{background:#ffc316}
+#cr-shop .amazon svg{width:16px}
+#cr-shop .comparison{font-size:14px;width:100%;height:48px;color:var(--g);font-weight:400}
+#cr-shop .comparison i{width:16px;height:16px;display:grid;place-items:center;border:1.5px solid #94a5bc;border-radius:4px}
+#cr-shop .comparison.selected{color:var(--b);font-weight:bold}
+#cr-shop .comparison.selected i{background:var(--b);border-color:var(--b)}
+#cr-shop .comparison i svg{width:13px;color:white}
+#cr-shop .line{gap:12px}
+#cr-shop .more{gap:5px;font-weight:bold;font-size:15px;color:var(--b)}
+#cr-shop .more svg{width:16px}
+#cr-shop .guides img{width:100%;border-radius:12px;aspect-ratio:1.58;object-fit:cover}
+#cr-shop .guides h3{margin-top:10px;font-size:21px}
+#cr-shop .guides a:hover{color:var(--b)}
+#cr-shop #guide{margin:50px 0}
+#cr-shop footer{padding:35px 0;font-size:14px}
+#cr-shop footer p{margin-top:12px;color:#d1dff2}
+#cr-shop footer a{text-decoration:underline}
+#cr-shop dialog{border:none;border-radius:15px;color:var(--n);padding:28px;width:min(94%,880px);max-width:94%;max-height:91dvh}
+#cr-shop dialog::backdrop{background:#0b1c3dcc}
+#cr-shop dialog h2{font-size:26px}
+#cr-shop dialog .tools{justify-content:space-between;margin-bottom:18px;gap:10px}
+#cr-shop .tools button{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#edf3fa}
+#cr-shop .details{display:grid;grid-template-columns:36% 1fr;gap:25px}
+#cr-shop .details img,#cr-shop .col img{width:100%;height:200px;object-fit:contain}
+#cr-shop .details p,#cr-shop .col p{color:var(--g);margin:4px 0 14px}
+#cr-shop .details .more,#cr-shop .col .more{margin-top:12px}
+#cr-shop .compareGrid{display:grid;grid-template-columns:repeat(var(--count),minmax(210px,1fr));gap:16px;overflow:auto}
+#cr-shop .col{border:1px solid var(--l);padding:12px;border-radius:10px;font-size:15px;display:flex;flex-direction:column}
+#cr-shop .col img{height:135px}
+#cr-shop .col h3{font-size:19px;margin:12px 0;min-height:46px}
+#cr-shop .col .amazon{margin-top:auto}
+#cr-shop .col p{min-height:67px}
+#cr-shop #tray{position:sticky;bottom:15px;margin:18px auto;max-width:350px;border-radius:50px;box-shadow:0 4px 18px #131c4460;z-index:3}
+#cr-shop .listing{scroll-margin:20px}
+#cr-shop .grid .empty{grid-column:1/-1;padding:20px 0 35px}
+#cr-shop .empty button,#cr-shop .reset{color:var(--b);font-weight:bold;text-decoration:underline;margin-top:12px;display:block}
+#cr-shop .hint{margin:0 0 18px;color:var(--g);font-size:15px}
+#cr-shop .hint:empty{display:none}
+#cr-shop .hidden,#cr-shop [hidden]{display:none!important}
+#cr-shop .empty{font-size:17px}
+#cr-shop .compareGrid .more{margin-inline:auto}
+
+@media(max-width:1100px){#cr-shop .row{gap:25px}
+#cr-shop .wrap{width:93%}
+#cr-shop .grid{gap:14px}
+#cr-shop .card{padding:12px 13px 0}
+#cr-shop .find label{padding:0 12px}
+#cr-shop .find select{min-width:130px}
+#cr-shop .gift-hero img{width:39%;right:-2%}
+#cr-shop .gift-hero .wrap{min-height:278px}
+#cr-shop .title{flex-wrap:wrap}
+#cr-shop .name{font-size:18px}
+#cr-shop .gift-hero article{max-width:71%}
+#cr-shop .actions{gap:17px}
+#cr-shop .brand{font-size:26px}
+#cr-shop .filters button{padding:7px 12px}
+}
+
+@media(max-width:920px){#cr-shop .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cr-shop .act span{display:none}
+#cr-shop .gift-hero img{width:35%;right:-3%;bottom:-2%}
+#cr-shop .gift-hero p{font-size:17px}
+#cr-shop .find{gap:7px}
+#cr-shop .find select,#cr-shop .find label:nth-child(2) select{min-width:0;width:115px;font-size:14px}
+#cr-shop .find label{padding:0 10px;gap:6px}
+#cr-shop .find .button{padding:0 15px;font-size:15px}
+#cr-shop .find label>svg:first-child{width:17px}
+#cr-shop .find label>svg:last-child{right:7px}
+#cr-shop .gift-hero .wrap{min-height:245px}
+#cr-shop .actions{gap:20px}
+#cr-shop .thumb{height:180px}
+#cr-shop .filters{max-width:100%}
+#cr-shop .brand{font-size:24px}
+}
+
+@media(max-width:720px){#cr-shop .row{flex-wrap:wrap;height:auto;gap:14px;padding:14px 0}
+#cr-shop .wrap{width:92%}
+#cr-shop .brand svg{width:30px;height:30px;margin-right:7px}
+#cr-shop .search{order:3;flex:1 0 100%;max-width:none}
+#cr-shop .search input,#cr-shop .search button{height:39px;font-size:15px}
+#cr-shop nav{height:45px;gap:22px}
+#cr-shop nav button,#cr-shop nav a{font-size:14px}
+#cr-shop .gift-hero .wrap{padding:24px 0}
+#cr-shop .gift-hero article{max-width:100%;width:100%}
+#cr-shop .gift-hero img{width:43%;top:10px;height:134px;right:-4%}
+#cr-shop .gift-hero h1{width:61%;font-size:clamp(29px,7vw,39px)}
+#cr-shop .gift-hero h1 span{white-space:nowrap}
+#cr-shop .gift-hero p{font-size:15px;max-width:59%;margin:10px 0 18px}
+#cr-shop .find{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cr-shop .find label{min-width:0}
+#cr-shop .find .button{grid-column:1/-1;height:44px}
+#cr-shop .find select{height:43px}
+#cr-shop .note{font-size:12px;padding:12px 0}
+#cr-shop .title{margin:22px 0 14px;gap:14px}
+#cr-shop .title h2{font-size:25px}
+#cr-shop .grid{gap:12px}
+#cr-shop .card{padding:10px 10px 0}
+#cr-shop .label{font-size:10px;letter-spacing:-.01em;padding:4px 6px}
+#cr-shop .heart{width:23px;height:27px}
+#cr-shop .heart svg{width:18px}
+#cr-shop .line{gap:2px}
+#cr-shop .thumb{height:clamp(110px,29vw,154px);margin:6px 0 12px}
+#cr-shop .category{font-size:10px}
+#cr-shop .name{font-size:17px}
+#cr-shop .card p{font-size:14px;margin:8px 0 12px}
+#cr-shop .amazon{font-size:13px;gap:4px;line-height:1.15;text-align:center}
+#cr-shop .amazon svg{width:14px}
+#cr-shop .comparison{font-size:13px;gap:7px;height:42px}
+#cr-shop .details{display:block}
+#cr-shop .details img{height:155px;margin-bottom:18px}
+#cr-shop .guides h3{font-size:17px}
+#cr-shop dialog{padding:18px}
+#cr-shop dialog h2{font-size:21px}
+#cr-shop .filters button{font-size:13px;flex:none}
+#cr-shop .compareGrid{grid-template-columns:repeat(var(--count),minmax(143px,1fr));gap:7px}
+#cr-shop .col{padding:8px;font-size:14px}
+#cr-shop .col h3{font-size:15px}
+#cr-shop .col p{min-height:100px}
+#cr-shop .col .amazon svg{display:none}
+#cr-shop .col img{height:95px}
+#cr-shop .label svg{display:none}
+#cr-shop .note svg{align-self:flex-start}
+#cr-shop .actions{margin-right:5px}
+}
+
+@media(max-width:365px){#cr-shop .card{padding:7px 7px 0}
+#cr-shop .amazon svg,#cr-shop .find label>svg:first-child{display:none}
+#cr-shop .gift-hero img{top:20px}
+#cr-shop .grid{gap:8px}
+#cr-shop .gift-hero h1{font-size:27px}
+#cr-shop .name{font-size:15px}
+#cr-shop .label{font-size:9px}
+}
+
+
+.shop-mark{display:inline-flex;align-items:center;font:700 clamp(21px,2.1vw,30px)/1.2 Poppins,Arial,sans-serif;letter-spacing:-.05em;color:white}
+.shop-mark svg{color:#ffd639;transform:rotate(-9deg);width:1.26em;height:1.26em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:8px}
+.shop-mark span{color:#ffd639}
+.cr-summary summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+.cr-summary summary::-webkit-details-marker{display:none}
+.cr-summary summary:after{content:'';width:9px;height:9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 4px 10px;flex-shrink:0}
+.cr-summary[open] summary:after{transform:rotate(225deg);margin-top:8px}
+.cr-magazine .cr-pick-heading :is(h2,h3){color:#102547!important}
+.cr-magazine .cr-asin-price:empty{display:none!important}
+.shop-related{border-top:1px solid #d6e0ed;padding-top:20px;margin-top:30px}
+.shop-related a,.cr-budget-status a{color:#143d74;text-decoration:underline;text-underline-offset:3px}
+.shop-related li{margin-bottom:10px}
+#cr-shop .illustration{width:100%;height:100%;background:#eef5fd;border-radius:12px;display:grid;place-items:center;max-height:190px;min-width:0;min-height:0}
+#cr-shop .illustration svg{width:85%;height:85%;min-height:0}
+#cr-shop .col .illustration,#cr-shop .details .illustration{height:130px}
+#cr-shop .details small,#cr-shop .col small{font-size:11px}
+#cr-shop .thumb svg{stroke:none}
+#cr-shop .illustration svg{stroke:none}
+#cr-shop .col .illustration{margin-bottom:4px}
+#cr-shop .thumb:focus-visible{outline-offset:0}
+#cr-shop .filters{max-width:100%}
+@media(max-width:720px){#cr-shop .shop-links{padding:18px}#cr-shop .shop-links a{font-size:13px;margin:3px;padding:8px 11px}}

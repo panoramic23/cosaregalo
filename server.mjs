@@ -1,3 +1,4 @@
+import {shoppingGuide,landing,feed} from './lib/shopping.mjs';
 import http from 'node:http';
 import {enforceGuidePresentation} from './lib/guide-presentation.mjs';
 import {editorialImage,editorialCovers} from './lib/editorial-images.mjs';
@@ -79,7 +80,7 @@ function productionRequest(req){
 }
 const indexPaths=[
  '/', '/offerte/', '/tipologie/', '/trova-regalo/', '/occasioni/', '/metodo/', '/privacy-policy/', '/cookie-policy/',
- '/guide/', ' /guide/idee-regalo-papa-dice-di-avere-tutto/', ' /guide/piccoli-regali-utili-da-mettere-nella-calza/', '/guide/libri-attivita-bambini-gioca-impara/', '/guide/organizer-valigia-regalo/', '/guide/natale/', '/guide/benessere/', '/guide/sotto-30/', '/guide/tech/',
+ '/guide/', '/guide/idee-regalo-papa-dice-di-avere-tutto/', '/guide/piccoli-regali-utili-da-mettere-nella-calza/', '/guide/libri-attivita-bambini-gioca-impara/', '/guide/organizer-valigia-regalo/', '/guide/natale/', '/guide/benessere/', '/guide/sotto-30/', '/guide/tech/',
  '/guide/lettura/', '/guide/cuffie/', '/guide/cucina-poco-spazio/', '/guide/scrivania-pratica/', '/guide/giochi-creativi-bambini/', '/esplora/ricorrenze/', '/esplora/gusti/',
  '/esplora/sport/', '/esplora/cartoni/', '/esplora/stagioni/', '/tipologie/speaker-bluetooth/',
  '/tipologie/giochi-costruzioni/', '/tipologie/cofanetti-benessere/',
@@ -111,7 +112,7 @@ async function api(req,res,pathname,searchParams){
   try{await handlers.get(pathname)(req,adapt(res));if(!res.writableEnded)reply(res,500,{error:'EMPTY_API_RESPONSE'});}
   catch(e){if(!res.writableEnded)reply(res,500,{error:'INTERNAL_ERROR'});console.error('API failure:',pathname,e?.message);}
 }
-async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=null){
+async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=null,guideState={}){
   const publicIndexable=productionRequest(req);
   if(!['GET','HEAD'].includes(req.method))return reply(res,405,{error:'METHOD_NOT_ALLOWED'});
   if(pathname==='/outlet'||pathname==='/outlet/'){res.writeHead(308,{Location:'/offerte/'});res.end();return;}
@@ -293,7 +294,7 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
           /^\/tipologie\/[^/]+\/$/.test(route)||route==='/offerte/'||
           route==='/confronti/';
         // Public imagery from this site only; never claim an editorial image is an Amazon product photo.
-        const foundImage=(html.match(/(?:bf-story-hero|article-hero|type-page-cover|hero-right)[\s\S]{0,4000}?<img\b[^>]*src="([^"]+)"/i)||[])[1]||'';
+        const foundImage=(!parts.length?'/assets/gift-ui.webp':null)||(html.match(/(?:bf-story-hero|article-hero|type-page-cover|hero-right)[\s\S]{0,4000}?<img\b[^>]*src="([^"]+)"/i)||[])[1]||'';
         let imageUrl=canonicalSite+'/assets/cover.webp';
         try{
           const candidate=new URL(foundImage,canonical);
@@ -310,6 +311,7 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
             isPartOf:{'@id':websiteId},primaryImageOfPage:{'@type':'ImageObject',url:imageUrl}}
         ];
         if(crumbs.length>1){
+          if(isArticle)crumbs.at(-1).name=pageTitle.replace(/\s*\| CosaRegalo$/,'');
           const crumbId=canonical+'#breadcrumb';
           graph.push({'@type':'BreadcrumbList','@id':crumbId,
             itemListElement:crumbs.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,item:b.item}))});
@@ -325,6 +327,7 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
           };
           // Only publish dates supported by the original editorial feed; never invent dates.
           const dates={
+            ...Object.fromEntries(feed.filter(a=>a.date).map(a=>['/guide/'+a.slug+'/',a.date])),
             '/guide/libri-attivita-bambini-gioca-impara/':'2026-11-26',
             '/guide/organizer-valigia-regalo/':'2026-11-20',
             '/guide/cucina-poco-spazio/':'2026-11-07',
@@ -332,6 +335,7 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
             '/guide/giochi-creativi-bambini/':'2026-11-07'
           };
           const published=editorialArticle?.publishedAt||dates[route];
+          if(published&&!html.includes(published.slice(0,10)))html=html.replace(/(<div class="article-meta">)/,(_,tag)=>tag+'<time datetime="'+encode(published)+'">'+encode(published.slice(0,10))+'</time> · ');
           if(published)article.datePublished=published;
           if(editorialArticle?.updatedAt)article.dateModified=editorialArticle.updatedAt;
           graph.push(article);
@@ -375,10 +379,17 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
         html=html.replace('</head>','<link rel="preconnect" href="https://fonts.googleapis.com"/>'
           +'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/></head>');
       }
-      if(parts[0]==='guide'&&parts.length===2)html=enforceGuidePresentation(html,parts[1]);
+      if(parts[0]==='guide'&&parts.length===2)html=shoppingGuide(enforceGuidePresentation(html,parts[1]),parts[1],guideState);
+      if(!['admin','calendario'].includes(parts[0]))html=html.replace('</head>','<link rel="stylesheet" href="/assets/affiliate.css"></head>');
+      if(!['admin','calendario'].includes(parts[0])){
+        const mark='<span class="shop-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18V7H3zM5 11v10h14V11M12 7v14M12 7C1 7 6-4 12 7c7-11 11 0 0 0"/></svg>Cosa<span>Regalo</span></span>';
+        html=html.replace(/<img[^>]*src="[^"]*assets\/logo.webp"[^>]*>/g,()=>mark)
+         .replace(/<form ([^>]*class="top-search"[^>]*)>/,tag=>tag.replace(/action="[^"]+"/,'action="/"'))
+         .replace(/<a href="[^"]*">♡ <span>Preferiti[^<]*<strong[^>]*>[^<]*<\/strong><\/span><\/a>/,'<a href="/#preferiti">Preferiti</a>');
+      }
       // HTML is revalidated; its CSS/JS references must point to the same deployment.
       // This prevents old cached styles from rendering newly generated menu markup.
-      html=html.replace(/(\b(?:href|src)=")([^"]*?assets\/(?:style\.css|guide-editorial\.css|site\.js|admin\.js|analytics\.js|deals\.js|ads\.js|google-cmp\.js))"/g,
+      html=html.replace(/(\b(?:href|src)=")([^"]*?assets\/(?:affiliate\.css|shopping\.js|style\.css|guide-editorial\.css|site\.js|admin\.js|analytics\.js|deals\.js|ads\.js|google-cmp\.js))"/g,
         (_match,attr,path)=>attr+path+'?v='+assetRevision+'"');
       bytes=Buffer.from(html,'utf8');
     }
@@ -401,13 +412,14 @@ async function handleEditorial(req,res,pathname){
    if(!new URL(req.url,'http://localhost').pathname.endsWith('/')){
     res.writeHead(308,{Location:pathname+'/'+new URL(req.url,'http://localhost').search});res.end();return true;
    }
-   await staticFile(req,res,pathname,html,article);
+   await staticFile(req,res,pathname,html,article,articles);
    return true;
   }
+  await staticFile(req,res,pathname,null,null,articles);return true;
  }
- if(pathname==='/assets/latest-news.json'||pathname==='/guide'){
+ if(pathname==='/assets/latest-news.json'||pathname==='/guide'||pathname==='/'){
   const state=await editorialState();
-  if(!Object.keys(state).length)return false;
+  if(!Object.keys(state).length&&pathname!=='/')return false;
   const base=JSON.parse(await readFile(resolve(root,'assets/latest-news.json'),'utf8'));
   const bySlug=new Map(base.items.map(x=>[x.slug,x]));
   for(const a of Object.values(state)){
@@ -415,12 +427,16 @@ async function handleEditorial(req,res,pathname){
    bySlug.set(a.slug,{title:a.title,slug:a.slug,path:'guide/'+a.slug+'/index.html',category:a.category,summary:a.summary,image:editorialImage(a.slug,a.cover),date:a.publishedAt?.slice(0,10),status:'published'});
   }
   const items=[...bySlug.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(pathname==='/'){
+   const template=await readFile(resolve(root,'index.html'),'utf8');
+   await staticFile(req,res,pathname,landing(template,items).replace('<!--social-->',socialBlock()));return true;
+  }
   if(pathname==='/guide'){
    const cards=items.filter(a=>a.status==='published'&&/^guide\/[a-z0-9-]+\/index\.html$/.test(a.path)&&(!a.image||/^assets\/[a-z0-9-]+\.(webp|jpg|png)$/.test(a.image))).map(a=>{
     const url='/'+a.path.replace(/index\.html$/,'');
     const title=escapeHtml(a.title);
     const media=a.image?'<a class="guide-img" href="'+url+'"><img loading="lazy" alt="Immagine editoriale per '+title+'" src="/'+a.image+'"></a>':'';
-    return '<article class="guide-card">'+media+'<div class="guide-copy"><span class="eyebrow">'+escapeHtml(a.category)+'</span><h3><a href="'+url+'">'+title+'</a></h3><p>'+escapeHtml(a.summary)+'</p><a class="text-arrow" href="'+url+'">Leggi la guida →</a></div></article>';
+    return '<article class="guide-card">'+media+'<div class="guide-copy"><span class="eyebrow">'+escapeHtml(a.category)+'</span><h3><a href="'+url+'">'+title+'</a></h3><p>'+escapeHtml(a.summary)+'</p><a class="text-arrow" href="'+url+'">Leggi la guida</a></div></article>';
    }).join('');
    const template=await readFile(resolve(root,'guide/index.html'),'utf8');
    const html=template.replace(/<div class="guide-grid">[\s\S]*?(?=<\/div><\/div><\/main>)/,()=>'<div class="guide-grid" data-server-rendered>'+cards);
@@ -479,7 +495,7 @@ const server=http.createServer(async(req,res)=>{
     if(!publicIndexable||process.env.ADS_MODE!=='adsense'||!id)return reply(res,404,{error:'ADS_TXT_NOT_CONFIGURED'});
     return serveText(res,'google.com, pub-'+id[1]+', DIRECT, f08c47fec0942fa0\n');
   }
-  if(pathname==='/health')return reply(res,200,{ok:true,service:'cosaregalo',environment:process.env.NODE_ENV||'development',uiRelease:'css-debug-20261107',seoRelease:'seo-20261125',seoReady:publicIndexable,publicUrl:canonicalSite||null,assetRevision});
+  if(pathname==='/health')return reply(res,200,{ok:true,service:'cosaregalo',environment:process.env.NODE_ENV||'development',uiRelease:'affiliate-20261215',seoRelease:'seo-20261215',seoReady:publicIndexable,publicUrl:canonicalSite||null,assetRevision});
   if(handlers.has(pathname))return api(req,res,pathname,url.searchParams);
   if(await handleEditorial(req,res,pathname))return;
   if(pathname.startsWith('/api/'))return reply(res,404,{error:'UNKNOWN_API'});

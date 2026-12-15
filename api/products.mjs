@@ -13,7 +13,12 @@ export function cacheAmazonResult(store,key,data){
  const entry={time:Date.now(),data};store.set(key,entry);
  setTimeout(()=>{if(store.get(key)===entry)store.delete(key);},AMAZON_CACHE_TTL_MS).unref?.();
 }
+let pendingToken;
 export async function getCreatorsToken(){
+ if(!pendingToken)pendingToken=requestToken().finally(()=>{pendingToken=null});
+ return pendingToken;
+}
+async function requestToken(){
  if(cachedToken && time()<tokenExpiry-60000) return cachedToken;
  const client_id=process.env.AMAZON_CREATORS_CLIENT_ID;
  const client_secret=process.env.AMAZON_CREATORS_CLIENT_SECRET;
@@ -35,6 +40,31 @@ export async function getCreatorsToken(){
  if(typeof data.access_token!=='string'||!data.access_token.trim())throw new Error('AUTH_RESPONSE_INVALID');
  cachedToken=data.access_token;tokenExpiry=time()+1000*(Number(data.expires_in)||3600);
  return cachedToken;
+}
+// Share identical in-flight requests. Do not retry rejected credentials or throttled requests in a loop.
+const pendingItems=new Map();
+let retryAfter=0;
+export async function getItems(url,options){
+ if(Date.now()<retryAfter)return {ok:false,status:429};
+ const key=options.body;
+ if(!pendingItems.has(key)){
+  const request=(async()=>{
+   let response=await fetch(url,options);
+   if(response.status===401){
+    if(options.headers.Authorization.startsWith('Bearer '+cachedToken))tokenExpiry=0;
+    const token=await getCreatorsToken();
+    const version=process.env.AMAZON_CREATORS_VERSION||'3.2';
+    const headers={...options.headers,Authorization:'Bearer '+token+(version.startsWith('2.')?', Version '+version:'')};
+    response=await fetch(url,{...options,headers});
+   }
+   if(response.status===429)retryAfter=Date.now()+1000*Math.max(5,Math.min(300,Number(response.headers?.get('Retry-After'))||30));
+   if(!response.ok)return {ok:false,status:response.status};
+   const data=await response.json();
+   return {ok:true,status:200,json:async()=>data};
+  })().finally(()=>pendingItems.delete(key));
+  pendingItems.set(key,request);
+ }
+ return pendingItems.get(key);
 }
 export function normalizeCreatorItem(item){
  if(!item||typeof item!=='object'||!/^[A-Z0-9]{10}$/.test(item.asin))return null;
@@ -99,7 +129,12 @@ export async function testCreatorsGetItems(){
    body:JSON.stringify({marketplace:MARKET,partnerTag:process.env.AMAZON_PARTNER_TAG,itemIds:[asin],itemIdType:'ASIN',
     resources:['images.primary.large','images.primary.medium','itemInfo.title','itemInfo.features','offersV2.listings.price','offersV2.listings.availability']})
   });
-  if(!resp.ok)return {ok:false,status:resp.status,reason:'GET_ITEMS_REJECTED',checkedAt};
+  if(!resp.ok){
+   const detail=await resp.json().catch(()=>({}));
+   const allowed=['AssociateNotEligible','AuthorizationFailed','InvalidAssociate','InvalidPartnerTag','FieldValidationFailed','UnauthorizedException','TokenExpired','InvalidToken','InvalidIssuer','UnsupportedClient','InvalidClient','MissingCredential'];
+   const reason=allowed.includes(detail?.reason)?detail.reason:resp.status===429?'RATE_LIMITED':'GET_ITEMS_REJECTED';
+   return {ok:false,status:resp.status,reason,checkedAt};
+  }
   const json=await resp.json();
   const item=(json.itemsResult?.items||json.itemResults?.items||[]).find(x=>x.asin===asin);
   const normalized=item?normalizeCreatorItem(item):null;

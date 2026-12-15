@@ -1,7 +1,7 @@
 import {guideCatalog} from '../lib/guide-catalog.mjs';
 import {readConfig} from '../lib/sitestripe.mjs';
 import {articleCatalogProduct,articleProductAsins,readArticles} from '../lib/article-cms.mjs';
-import {getCreatorsToken, normalizeCreatorItem,amazonFreshness,AMAZON_CACHE_TTL_MS,cacheAmazonResult} from './products.mjs';
+import {getItems,getCreatorsToken, normalizeCreatorItem,amazonFreshness,AMAZON_CACHE_TTL_MS,cacheAmazonResult} from './products.mjs';
 
 import {matchesEditorialProduct} from '../lib/product-identity.mjs';
 
@@ -20,6 +20,11 @@ export default async function guideProducts(req,res){
    note:entry.productNotes?.[asin]?.note||''
   }));
  }catch{}
+ if(slug==='home-shopping'){
+  const selection=['B0C3HCD34R','B00NVDP3ZU','B09NL9BWK2','B0C6KKQ7ND','B0CGY3LJK4'];
+  const catalog=Object.values(guideCatalog).flat();
+  curated=selection.map(id=>catalog.find(item=>item.asin===id)).filter(Boolean);
+ }
  if(!curated)return res.status(404).json({error:'UNKNOWN_GUIDE'});
  if((await readConfig()).mode!=='api')return res.status(200).json({source:'editorial',items:[],reason:'API_MODE_DISABLED'});
  const selected=curated;
@@ -36,7 +41,7 @@ export default async function guideProducts(req,res){
   const requested=selected.map(s=>s.asin);
   const results=[];
   for(let i=0;i<requested.length;i+=10){
-   const response=await fetch('https://creatorsapi.amazon/catalog/v1/getItems',{
+   const response=await getItems('https://creatorsapi.amazon/catalog/v1/getItems',{
     method:'POST',headers,signal:AbortSignal.timeout(15000),
     body:JSON.stringify({marketplace,partnerTag,itemIds:requested.slice(i,i+10),itemIdType:'ASIN',
      resources:['images.primary.large','images.primary.medium','itemInfo.title','itemInfo.features','offersV2.listings.price','offersV2.listings.availability']})

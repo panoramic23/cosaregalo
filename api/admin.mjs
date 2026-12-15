@@ -6,6 +6,41 @@ import {calendar,settings} from '../lib/editorial.mjs';
 import {readArticles,saveArticle} from '../lib/article-cms.mjs';
 import {redis,configured,storageBackend,authenticated,respond} from '../lib/store.mjs';
 function rows(a){const x=[];for(let i=0;i<(a||[]).length;i+=2)x.push({name:a[i],count:Number(a[i+1])||0});return x.sort((a,b)=>b.count-a.count).slice(0,20)}
+function total(values){
+ let count=0;
+ for(let i=1;i<values.length;i+=2)count+=Number(values[i])||0;
+ return count;
+}
+export async function periods(now=new Date(),read=redis){
+ const day=new Date(now.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})+'T12:00Z');
+ const months=new Map(),output=[];
+ for(let j=0;j<2;j++){
+  const result={days:0,page_view:0,clicked_page:0,amazon_click:0,product_view:0,sources:{}};
+  for(let i=0;i<14;i++){
+   day.setUTCDate(day.getUTCDate()-1);
+   const date=day.toISOString().slice(0,10),month=date.slice(0,7);
+   if(!i)result.to=date;
+   result.from=date;
+   if(!months.has(month)){
+    const pairs=await read(['HGETALL','cr:daily:'+month])||[];
+    const values=new Map();
+    for(let n=0;n<pairs.length;n+=2)values.set(pairs[n],Number(pairs[n+1])||0);
+    months.set(month,values);
+   }
+   const counts=months.get(month);
+   let recorded=false;
+   for(const [key,value] of counts){
+    if(!key.startsWith(date+':'))continue;
+    const [,event,source]=key.split(':');
+    if(event==='source')result.sources[source]=(result.sources[source]||0)+value;
+    if(['page_view','product_view','amazon_click','clicked_page'].includes(event)){result[event]+=value;recorded=true}
+   }
+   if(recorded)result.days++;
+  }
+  output.push(result);
+ }
+ return output;
+}
 export default async function handler(req,res){if(!authenticated(req))return respond(res,401,{error:'UNAUTHORIZED'});if(!['GET','POST'].includes(req.method))return respond(res,405,{error:'METHOD_NOT_ALLOWED'});
 const mode=String(req.query?.mode||'dashboard');
 try{
@@ -15,9 +50,9 @@ try{
   if(mode==='sitestripe')return respond(res,200,{config:await readConfig(),writable:configured()});
   if(mode==='social-plan'){const plan=JSON.parse(await readFile(new URL('../content/social-calendar-2026-11.json',import.meta.url),'utf8'));return respond(res,200,{brandId:plan.brandId,timezone:plan.timezone,notes:plan.notes,items:plan.items});}
   if(mode==='articles') {const data=await readArticles();return respond(res,200,{articles:Object.values(data.items).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))),writable:data.writable});}
-  let views=[],clicks=[],productViews=[],affiliate=null;
-  if(configured()){const [v,c,pv,a]=await Promise.all([redis(['HGETALL','cr:views']),redis(['HGETALL','cr:clicks']),redis(['HGETALL','cr:product-views']),redis(['GET','cr:amazon-report'])]);views=rows(v);clicks=rows(c);productViews=rows(pv);if(a){try{affiliate=JSON.parse(a)}catch{}}}
-  return respond(res,200,{status:{storage:storageBackend()||'not-configured',site:'static-export',analytics:configured()?'connected':'not-configured',amazonCreatorsApi:!!(process.env.AMAZON_CREATORS_CLIENT_ID&&process.env.AMAZON_CREATORS_CLIENT_SECRET),affiliateReport:affiliate?'imported':'not-imported',offerEngine:configured()?'manual-verified':'not-configured'},editorial:calendar,editorialSettings:settings,views,clicks,productViews,affiliate});
+  let views=[],clicks=[],productViews=[],affiliate=null,totals=null,windows=[];
+  if(configured()){const [v,c,pv,a]=await Promise.all([redis(['HGETALL','cr:views']),redis(['HGETALL','cr:clicks']),redis(['HGETALL','cr:product-views']),redis(['GET','cr:amazon-report'])]);totals={views:total(v||[]),clicks:total(c||[])};windows=await periods();views=rows(v);clicks=rows(c);productViews=rows(pv);if(a){try{affiliate=JSON.parse(a)}catch{}}}
+  return respond(res,200,{status:{storage:storageBackend()||'not-configured',site:'static-export',analytics:configured()?'connected':'not-configured',amazonCreatorsApi:!!(process.env.AMAZON_CREATORS_CLIENT_ID&&process.env.AMAZON_CREATORS_CLIENT_SECRET),affiliateReport:affiliate?'imported':'not-imported',offerEngine:configured()?'manual-verified':'not-configured'},editorial:calendar,editorialSettings:settings,views,clicks,productViews,affiliate,totals,windows});
  }
  if(!configured())return respond(res,503,{error:'STORAGE_NOT_CONFIGURED'});
  if(mode==='article-save') {try {const article=await saveArticle(req.body);return respond(res,200,{ok:true,article});}catch(e){const code=e.message==='EDITORIAL_CONFLICT_REFRESH'?409:e.message==='EDITORIAL_BUSY_RETRY'?423:400;return respond(res,code,{error:e.message});}}

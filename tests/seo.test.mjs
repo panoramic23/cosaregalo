@@ -74,6 +74,17 @@ test('Production SEO metadata, clean URLs and staging exclusion',async()=>{
 
   const sitemap=await request('/sitemap.xml');
   assert.equal(sitemap.status,200);
+  assert.doesNotMatch(sitemap.body,/<loc>[^<]*\s/);
+  for(const slug of ['idee-regalo-papa-dice-di-avere-tutto','piccoli-regali-utili-da-mettere-nella-calza']){
+    const path='/guide/'+slug+'/';
+    const guide=(await request(path)).body;
+    assert.ok(guide.includes('rel="canonical" href="https://cosa-regalo.it'+path+'"'));
+    assert.ok(guide.includes('"datePublished":"2026-12-08"'));
+    assert.ok(guide.includes('data-affiliate-source="sitestripe"'));
+    assert.ok(guide.includes('class="cr-summary"'));
+  }
+  assert.ok(home.body.includes('href="/guide/regali-cms/"'));
+  assert.ok(home.body.includes('id="shop-config"'));
   assert.match(sitemap.body,/https:\/\/cosa-regalo\.it\/guide\/scrivania-pratica\//);
   assert.doesNotMatch(sitemap.body,/\/admin\//);
   assert.match(sitemap.body,/regali-cms\/<\/loc><lastmod>2026-11-24<\/lastmod>/);
@@ -84,7 +95,7 @@ test('Production SEO metadata, clean URLs and staging exclusion',async()=>{
   assert.equal((await request('/api/admin')).status,401);
   const health=JSON.parse((await request('/health')).body);
   assert.equal(health.seoReady,true);
-  assert.equal(health.seoRelease,'seo-20261125');
+  assert.equal(health.seoRelease,'seo-20261215');
  }finally{
   if(server.exitCode===null){server.kill();await once(server,'exit');}
   await new Promise(resolve=>storage.close(resolve));

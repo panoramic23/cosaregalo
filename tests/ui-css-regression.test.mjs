@@ -43,7 +43,7 @@ test('Node: versioned assets, no stale CSS/JS cache, current release tag',async(
   ]);
   const base='http://127.0.0.1:31998';
   const health=await (await fetch(base+'/health')).json();
-  assert.equal(health.uiRelease,'css-debug-20261107');
+  assert.equal(health.uiRelease,'affiliate-20261215');
   assert.ok(health.assetRevision);
   const r=await fetch(base+'/');
   assert.match(r.headers.get('cache-control')||'',/no-store|no-cache/);
