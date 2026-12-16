@@ -15,7 +15,7 @@
 .cr-magazine .cr-exact-products .bf-pick,.cr-magazine .cr-editorial-ideas .bf-pick{display:block!important;padding:42px 0!important;margin:0;border:0;border-bottom:1px solid #dce2e7;border-radius:0;background:transparent;box-shadow:none}
 .cr-magazine .cr-pick-heading{display:flex;align-items:baseline;gap:15px;margin-bottom:23px}
 .cr-magazine .cr-pick-heading h2,.cr-magazine .cr-pick-heading h3{font-weight:800;font-size:clamp(25px,3vw,35px);line-height:1.2;letter-spacing:-.02em;margin:0;color:#213950}
-.cr-magazine .cr-exact-products .bf-pick-media,.cr-magazine .cr-editorial-ideas .bf-pick-media{display:flex;align-items:center;justify-content:center;width:100%;max-width:680px;height:auto!important;min-height:0;margin:0 0 24px;padding:24px;background:#f7f8fa!important;border:0;border-radius:0;aspect-ratio:4/3}
+.cr-magazine .cr-exact-products .bf-pick-media,.cr-magazine .cr-editorial-ideas .bf-pick-media{display:flex;align-items:center;justify-content:center;width:100%;max-width:760px;height:auto!important;min-height:0;margin:0 0 24px;padding:12px;background:#f7f8fa!important;border:0;border-radius:0;aspect-ratio:1/1}
 .cr-magazine .cr-exact-products .bf-pick-media:empty{display:none;aspect-ratio:auto;padding:0;margin:0}
 .cr-magazine .cr-exact-products .bf-pick-media img{display:block;width:100%;height:100%;max-height:460px;object-fit:contain!important;padding:0!important}
 .cr-magazine .bf-pick-content{display:block;max-width:730px;min-width:0}
@@ -39,8 +39,8 @@
 .cr-magazine .cr-example{padding:28px 0;border-bottom:1px solid #e4e8ed}
 .cr-magazine .cr-example:last-child{border-bottom:0}
 .cr-magazine .cr-example h3{font-size:clamp(25px,3vw,34px);font-weight:800;line-height:1.2;margin:0 0 22px}
-.cr-magazine .cr-example figure{margin:0 0 22px;max-width:680px}
-.cr-magazine .cr-example img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#f8f9fa;padding:18px}
+.cr-magazine .cr-example figure{margin:0 0 22px;max-width:760px}
+.cr-magazine .cr-example img{display:block;width:100%;height:auto;max-height:610px;aspect-ratio:1/1;object-fit:contain;background:#f8f9fa;padding:8px}
 .cr-magazine .cr-example figcaption{font-size:12px;color:#607282;margin-top:8px}
 .cr-magazine .cr-example p{font-size:17px;line-height:1.75}
 .cr-magazine .cr-example .bf-shop-cta{display:inline-flex;align-items:center;justify-content:center;background:#ffd43c;color:#213950;text-decoration:none;margin:8px 0}
@@ -66,7 +66,7 @@
 /* Product overview above the longer advice in shopping guides. */
 .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media:not(:empty)) {
   display: grid!important;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr)!important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr)!important;
   grid-template-areas: "title title" "photo shop" "photo copy";
   gap: 12px 24px;
   align-items: start;
@@ -122,7 +122,7 @@
 .cr-magazine .cr-exact-products .bf-pick-media:has(.editorial-product-photo) {
   flex-direction: column;
   gap: .5rem;
-  padding: 1rem;
+  padding: .6rem;
 }
 .cr-magazine .cr-exact-products .bf-pick-media img.editorial-product-photo {
   min-height: 0;
@@ -130,9 +130,10 @@
   flex: 1 1 auto;
 }
 .cr-magazine .cr-exact-products .bf-pick-media img[src^="/assets/gioca-impara-"] {
-  width: auto!important;
+  width: var(--cover-width)!important;
   height: auto!important;
   max-width: 100%;
+  box-shadow: 0 3px 9px #10254724;
   flex: none;
 }
 .cr-magazine .photo-credit {
@@ -142,21 +143,33 @@
   overflow-wrap: anywhere;
 }
 
-/* Original paperback thumbnails are 68 px wide. Keep them at native resolution. */
+/* Keep the complete book cover visible, including the square edition. */
 .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media img[src^="/assets/gioca-impara-"]) {
-  display: grid!important;
-  grid-template-columns: 94px minmax(0,1fr)!important;
-  grid-template-areas: "title title" "photo shop" "copy copy"!important;
-  align-items: center;
-  gap: 14px;
+  --cover-width: clamp(136px, 35vw, 156px);
+  grid-template-columns: calc(var(--cover-width) + 24px) minmax(0, 1fr)!important;
+  grid-template-areas: "title title" "photo shop" "photo copy";
+  gap: 12px 22px;
 }
 .cr-magazine .cr-exact-products .cr-magazine-pick > .bf-pick-media:has(img[src^="/assets/gioca-impara-"]) {
-  aspect-ratio: auto!important;
-  min-height: 112px!important;
-  height: auto!important;
-  padding: 10px!important;
+  aspect-ratio: auto;
+  padding: 12px!important;
+  min-height: 0;
 }
-.cr-magazine .cr-exact-products .cr-magazine-pick:has(img[src^="/assets/gioca-impara-"]) .bf-shop-cta {
-  min-width: 0;
-  white-space: normal;
+@media (max-width: 640px) {
+  .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media img[src^="/assets/gioca-impara-"]) {
+    grid-template-areas: "title title" "photo shop" "copy copy";
+    align-items: center;
+    gap: 14px 12px;
+  }
+  .cr-magazine .cr-exact-products .cr-magazine-pick:has(img[src^="/assets/gioca-impara-"]) .bf-shop-cta {
+    padding-inline: 8px!important;
+    min-width: 0;
+    white-space: normal;
+  }
+}
+@media (max-width: 375px) {
+  .cr-magazine .cr-exact-products .cr-magazine-pick:has(> .bf-pick-media img[src^="/assets/gioca-impara-"]) {
+    grid-template-columns: minmax(0, 1fr)!important;
+    grid-template-areas: "title" "photo" "shop" "copy";
+  }
 }

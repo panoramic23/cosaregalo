@@ -96,7 +96,7 @@ body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;co
 #cr-shop .label svg{width:15px;height:15px}
 #cr-shop .heart{width:33px;height:33px;display:grid;place-items:center;color:#455875}
 #cr-shop .heart.selected svg{color:#d2294d;fill:#d2294d}
-#cr-shop .thumb{display:grid;place-items:center;height:clamp(158px,13vw,191px);margin:7px 0 12px;width:100%}
+#cr-shop .thumb{display:grid;place-items:center;height:clamp(190px,17vw,248px);margin:7px 0 12px;width:100%}
 #cr-shop .thumb img{height:100%;width:100%;object-fit:contain;min-height:0;transition:.2s}
 #cr-shop .thumb{grid-template-rows:100%;grid-template-columns:minmax(0,1fr)}
 #cr-shop .thumb:hover img{transform:scale(1.04)}
@@ -127,7 +127,7 @@ body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;co
 #cr-shop dialog .tools{justify-content:space-between;margin-bottom:18px;gap:10px}
 #cr-shop .tools button{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#edf3fa}
 #cr-shop .details{display:grid;grid-template-columns:36% 1fr;gap:25px}
-#cr-shop .details img,#cr-shop .col img{width:100%;height:200px;object-fit:contain}
+#cr-shop .details img,#cr-shop .col img{width:100%;height:250px;object-fit:contain}
 #cr-shop .details p,#cr-shop .col p{color:var(--g);margin:4px 0 14px}
 #cr-shop .details .more,#cr-shop .col .more{margin-top:12px}
 #cr-shop .compareGrid{display:grid;grid-template-columns:repeat(var(--count),minmax(210px,1fr));gap:16px;overflow:auto}
@@ -174,7 +174,7 @@ body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;co
 #cr-shop .find label>svg:last-child{right:7px}
 #cr-shop .gift-hero .wrap{min-height:245px}
 #cr-shop .actions{gap:20px}
-#cr-shop .thumb{height:180px}
+#cr-shop .thumb{height:240px}
 #cr-shop .filters{max-width:100%}
 #cr-shop .brand{font-size:24px}
 }
@@ -205,7 +205,7 @@ body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;co
 #cr-shop .heart{width:23px;height:27px}
 #cr-shop .heart svg{width:18px}
 #cr-shop .line{gap:2px}
-#cr-shop .thumb{height:clamp(110px,29vw,154px);margin:6px 0 12px}
+#cr-shop .thumb{height:clamp(130px,38vw,204px);margin:6px 0 12px}
 #cr-shop .category{font-size:10px}
 #cr-shop .name{font-size:17px}
 #cr-shop .card p{font-size:14px;margin:8px 0 12px}
@@ -213,7 +213,7 @@ body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;co
 #cr-shop .amazon svg{width:14px}
 #cr-shop .comparison{font-size:13px;gap:7px;height:42px}
 #cr-shop .details{display:block}
-#cr-shop .details img{height:155px;margin-bottom:18px}
+#cr-shop .details img{height:208px;margin-bottom:18px}
 #cr-shop .guides h3{font-size:17px}
 #cr-shop dialog{padding:18px}
 #cr-shop dialog h2{font-size:21px}
@@ -251,7 +251,7 @@ body .bf-shop-cta.cr-asin-buy[href*="amazon.it"]{background:#ffd639!important;co
 .shop-related{border-top:1px solid #d6e0ed;padding-top:20px;margin-top:30px}
 .shop-related a,.cr-budget-status a{color:#143d74;text-decoration:underline;text-underline-offset:3px}
 .shop-related li{margin-bottom:10px}
-#cr-shop .illustration{width:100%;height:100%;background:#eef5fd;border-radius:12px;display:grid;place-items:center;max-height:190px;min-width:0;min-height:0}
+#cr-shop .illustration{width:100%;height:100%;background:#eef5fd;border-radius:12px;display:grid;place-items:center;max-height:248px;min-width:0;min-height:0}
 #cr-shop .illustration svg{width:85%;height:85%;min-height:0}
 #cr-shop .col .illustration,#cr-shop .details .illustration{height:130px}
 #cr-shop .details small,#cr-shop .col small{font-size:11px}
