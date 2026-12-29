@@ -15,7 +15,7 @@ export async function periods(now=new Date(),read=redis){
  const day=new Date(now.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})+'T12:00Z');
  const months=new Map(),output=[];
  for(let j=0;j<2;j++){
-  const result={days:0,page_view:0,clicked_page:0,amazon_click:0,product_view:0,sources:{}};
+  const result={days:0,page_view:0,clicked_page:0,amazon_click:0,product_view:0,partner_click:0,sources:{}};
   for(let i=0;i<14;i++){
    day.setUTCDate(day.getUTCDate()-1);
    const date=day.toISOString().slice(0,10),month=date.slice(0,7);
@@ -33,7 +33,7 @@ export async function periods(now=new Date(),read=redis){
     if(!key.startsWith(date+':'))continue;
     const [,event,source]=key.split(':');
     if(event==='source')result.sources[source]=(result.sources[source]||0)+value;
-    if(['page_view','product_view','amazon_click','clicked_page'].includes(event)){result[event]+=value;recorded=true}
+    if(['page_view','product_view','amazon_click','clicked_page','partner_click'].includes(event)){result[event]+=value;recorded=true}
    }
    if(recorded)result.days++;
   }

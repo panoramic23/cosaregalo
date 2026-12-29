@@ -189,7 +189,7 @@ function showWindows(windows){
   const line=document.createElement('p');
   const channels=Object.entries(w.sources||{}).map(([name,value])=>name+' '+value).join(', ');
   line.textContent=w.from+' / '+w.to+' - '+(w.days?
-    w.days+' giorni con dati, '+w.page_view+' pagine viste, '+w.product_view+' schede viste, '+w.amazon_click+' clic Amazon. Pagine con almeno un clic - '+(w.page_view?(100*w.clicked_page/w.page_view).toFixed(1)+'%':'N/D')+'. Origine delle visualizzazioni - '+(channels||'N/D'):
+    w.days+' giorni con dati, '+w.page_view+' pagine viste, '+w.product_view+' schede viste, '+w.amazon_click+' clic Amazon; '+(w.partner_click||0)+' clic verso Scontavista. Pagine con almeno un clic - '+(w.page_view?(100*w.clicked_page/w.page_view).toFixed(1)+'%':'N/D')+'. Origine delle visualizzazioni - '+(channels||'N/D'):
     'Dati non disponibili');
   section.append(line);
  }

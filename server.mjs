@@ -14,6 +14,7 @@ import deals from './api/deals.mjs';
 import track from './api/track.mjs';
 import admin from './api/admin.mjs';
 import {readArticles,visibleArticles,renderArticle,escapeHtml} from './lib/article-cms.mjs';
+import {partnerBox,readPartnerOffers} from './lib/partner.mjs';
 
 const root=dirname(fileURLToPath(import.meta.url));
 const port=Number(process.env.PORT||3000);
@@ -54,9 +55,9 @@ const googleCmpEnabled=process.env.CMP_PROVIDER==='google'
 
 const publicAds={
  cmpProvider:googleCmpEnabled?'google':'custom',
- mode:['adsense','cj'].includes(process.env.ADS_MODE)?process.env.ADS_MODE:'off',
+ mode:process.env.ADS_MODE==='cj'?'cj':process.env.ADS_MODE==='adsense'&&googleCmpEnabled?'adsense':'off',
  adsense:{
-  client:/^ca-pub-\d{8,22}$/.test(adsenseClient)?process.env.ADSENSE_CLIENT:'',
+  client:/^ca-pub-\d{8,22}$/.test(adsenseClient)?adsenseClient:'',
   slots:Object.fromEntries([
    ['home-top','ADSENSE_SLOT_HOME_TOP'],['home-middle','ADSENSE_SLOT_HOME_MIDDLE'],
    ['article-inline','ADSENSE_SLOT_ARTICLE_INLINE'],['site-bottom','ADSENSE_SLOT_SITE_BOTTOM']
@@ -219,7 +220,7 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
       }
       // Google's certified CMP owns the EU consent dialogue. The AdSense tag
       // loads the published message; ad slots remain separately disabled by default.
-      if(googleCmpEnabled&&!html.includes('/assets/google-cmp.js')){
+      if(publicIndexable && !['admin','calendario'].includes(parts[0]) && googleCmpEnabled&&!html.includes('/assets/google-cmp.js')){
         const client=adsenseClient;
         const headTags='<script>window.CR_CMP_PROVIDER="google";window.googlefc=window.googlefc||{};window.googlefc.callbackQueue=window.googlefc.callbackQueue||[];</script>'
           +'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(client)+'" crossorigin="anonymous"></script>'
@@ -227,7 +228,7 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
         html=html.replace('</head>',headTags+'</head>');
       }
       // Publisher-supplied AdSense site tag, once on public production pages.
-      if(publicIndexable && parts[0]!=='admin' && !html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')){
+      if(publicIndexable && !['admin','calendario'].includes(parts[0]) && !html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')){
         html=html.replace('</head>','<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+adsenseClient+'" crossorigin="anonymous"></script></head>');
       }
       // Pinterest base tag: public pages only, once, gated by marketing consent.
@@ -239,19 +240,20 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
       // Consent Mode v2 defaults to denied; existing cookie preferences update it.
       if(parts[0]!=='admin' && !html.includes('GTM-WDH837GD')){
         const gtmHead='<script>'
+          +(googleCmpEnabled?'window.CR_CMP_PROVIDER="google";':'')
           +'window.dataLayer=window.dataLayer||[];'
           +'function gtag(){dataLayer.push(arguments);}'
           +"gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});"
           +"gtag('js',new Date());"
           +'(function(){'
-          +'function crConsent(p){if(!p)return;gtag("consent","update",{analytics_storage:p.statistics===true?"granted":"denied",ad_storage:p.marketing===true?"granted":"denied",ad_user_data:p.marketing===true?"granted":"denied",ad_personalization:p.marketing===true?"granted":"denied"});}'
+          +'function crConsent(p){if(!p||window.CR_CMP_PROVIDER==="google")return;gtag("consent","update",{analytics_storage:p.statistics===true?"granted":"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});}'
           +'try{crConsent(JSON.parse(localStorage.getItem("cosaregalo-consent-v2")||"null"));}catch(e){}'
           +'window.addEventListener("cr:consentchange",function(e){crConsent(e.detail);});'
           +'})();'
           +'</script>'
           +'<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WDH837GD"></script>';
         const gtmBody='<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WDH837GD" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>';
-        html=html.replace('</head>',gtmHead+'</head>').replace(/<body([^>]*)>/i,'<body$1>'+gtmBody);
+        html=(/<meta\s+charset=[^>]+>/i.test(html)?html.replace(/<meta\s+charset=[^>]+>/i,tag=>tag+gtmHead):html.replace(/<head\b[^>]*>/i,tag=>tag+gtmHead)).replace(/<body([^>]*)>/i,'<body$1>'+gtmBody);
       }
       // Branded favicon is shared across all HTML routes, including nested guides.
       if(!html.includes('rel="icon"')){
@@ -392,9 +394,14 @@ async function staticFile(req,res,pathname,overrideHtml=null,editorialArticle=nu
          .replace(/<form ([^>]*class="top-search"[^>]*)>/,tag=>tag.replace(/action="[^"]+"/,'action="/"'))
          .replace(/<a href="[^"]*">♡ <span>Preferiti[^<]*<strong[^>]*>[^<]*<\/strong><\/span><\/a>/,'<a href="/#preferiti">Preferiti</a>');
       }
+      if(publicIndexable){
+        const route=parts.length?'/'+parts.join('/')+'/':'/';
+        const bridge=partnerBox(route,editorialArticle);
+        if(bridge)html=html.replace('</main>',()=>bridge+'</main>').replace('</body>','<script defer src="/assets/partner-offers.js"></script></body>');
+      }
       // HTML is revalidated; its CSS/JS references must point to the same deployment.
       // This prevents old cached styles from rendering newly generated menu markup.
-      html=html.replace(/(\b(?:href|src)=")([^"]*?assets\/(?:affiliate\.css|shopping\.js|style\.css|guide-editorial\.css|site\.js|admin\.js|analytics\.js|deals\.js|ads\.js|google-cmp\.js))"/g,
+      html=html.replace(/(\b(?:href|src)=")([^"]*?assets\/(?:affiliate\.css|shopping\.js|style\.css|guide-editorial\.css|site\.js|admin\.js|analytics\.js|deals\.js|ads\.js|google-cmp\.js|partner-offers\.js))"/g,
         (_match,attr,path)=>attr+path+'?v='+assetRevision+'"');
       bytes=Buffer.from(html,'utf8');
     }
@@ -496,9 +503,12 @@ const server=http.createServer(async(req,res)=>{
     return serveText(res,'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+locations+'\n</urlset>\n','application/xml; charset=utf-8');
   }
   if(pathname==='/ads.txt'){
-    const id=/^ca-pub-(\d{8,22})$/.exec(adsenseClient);
-    if(!publicIndexable||process.env.ADS_MODE!=='adsense'||!id)return reply(res,404,{error:'ADS_TXT_NOT_CONFIGURED'});
-    return serveText(res,'google.com, pub-'+id[1]+', DIRECT, f08c47fec0942fa0\n');
+    if(!publicIndexable)return reply(res,404,{error:'ADS_TXT_NOT_CONFIGURED'});
+    return serveText(res,await readFile(resolve(root,'ads.txt'),'utf8'));
+  }
+  if(pathname==='/api/partner-offers'){
+    if(!publicIndexable||!['GET','HEAD'].includes(req.method))return reply(res,404,{error:'NOT_FOUND'});
+    return reply(res,200,{source:'https://scontavista.it',items:await readPartnerOffers()});
   }
   if(pathname==='/health')return reply(res,200,{ok:true,service:'cosaregalo',environment:process.env.NODE_ENV||'development',uiRelease:'affiliate-20261215',seoRelease:'seo-20261215',seoReady:publicIndexable,publicUrl:canonicalSite||null,assetRevision});
   if(handlers.has(pathname))return api(req,res,pathname,url.searchParams);

@@ -40,6 +40,15 @@ test('Production SEO metadata, clean URLs and staging exclusion',async()=>{
   ]);
   const home=await request('/');
   assert.equal(home.status,200);
+  assert.match(home.body,/data-partner="scontavista"/);
+  assert.match(home.body,/utm_source=cosaregalo&amp;utm_medium=referral&amp;utm_campaign=shopping_network/);
+  assert.equal((home.body.match(/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-3418117440633690/g)||[]).length,1);
+  assert.equal((await request('/ads.txt')).body,'google.com, pub-3418117440633690, DIRECT, f08c47fec0942fa0\n');
+  assert.equal((await request('/ads.txt','micheleg58.sg-host.com')).status,404);
+  assert.doesNotMatch((await request('/admin/')).body,/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
+  assert.match((await request('/offerte/')).body,/data-partner-category="all"/);
+  assert.match((await request('/guide/tech/')).body,/data-partner-category="Elettronica"/);
+  assert.doesNotMatch((await request('/guide/lettura/')).body,/data-partner="scontavista"/);
   assert.doesNotMatch(home.headers['x-robots-tag']||'',/noindex/);
   assert.match(home.body,/rel="canonical" href="https:\/\/cosa-regalo\.it\/"/);
   assert.match(home.body,/property="og:image" content="https:\/\/cosa-regalo\.it\/assets\//);

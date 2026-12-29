@@ -21,6 +21,7 @@
  const allowed=()=>read()?.statistics===true;
  function channel(){
   const src=new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+  if(src==='scontavista'&&new URLSearchParams(location.search).get('utm_campaign')==='shopping_network')return 'scontavista';
   if(['instagram','facebook','pinterest','tiktok','newsletter'].includes(src))return src;
   let ref;
   try{ref=new URL(document.referrer).hostname}catch{return 'direct'}
@@ -41,6 +42,7 @@
   const path=location.pathname;
   const payload={type,path,product,channel:channel()};
   if(type==='amazon_click'&&!clicked){payload.firstClick=true;clicked=true}
+  if(type==='partner_click'){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'partner_click',partner_site:'scontavista',page_path:path});}
   if(card){
    const asin=card.dataset.asin||anchor?.pathname?.match(/\/dp\/([A-Z0-9]{10})/)?.[1]||'';
    const position=Array.from(document.querySelectorAll(cards)).indexOf(card)+1;
@@ -95,6 +97,7 @@
    const open=e.target.closest('[data-cookie-settings]');if(open){e.preventDefault();banner(true);return;}
    const a=e.target.closest('a[href]');if(!a)return;
    try{const host=new URL(a.href).hostname;
+    if(a.dataset.partner==='scontavista'&&host==='scontavista.it'){send('partner_click');return;}
     if(host==='amazon.it'||host.endsWith('.amazon.it')){
      const card=a.closest(cards);
      send('amazon_click',label(card),card,a);
