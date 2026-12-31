@@ -13,6 +13,7 @@ import categoryProducts from './api/category-products.mjs';
 import deals from './api/deals.mjs';
 import track from './api/track.mjs';
 import admin from './api/admin.mjs';
+import editorialAutomation from './api/editorial-automation.mjs';
 import {readArticles,visibleArticles,renderArticle,escapeHtml} from './lib/article-cms.mjs';
 import {partnerBox,readPartnerOffers} from './lib/partner.mjs';
 
@@ -20,7 +21,7 @@ const root=dirname(fileURLToPath(import.meta.url));
 const port=Number(process.env.PORT||3000);
 // Bump public asset URLs whenever the Node deployment restarts to avoid mixed HTML/CSS versions.
 const assetRevision=Date.now().toString(36);
-const handlers=new Map([['/api/products',products],['/api/guide-products',guideProducts],['/api/category-products',categoryProducts],['/api/deals',deals],['/api/track',track],['/api/admin',admin]]);
+const handlers=new Map([['/api/products',products],['/api/guide-products',guideProducts],['/api/category-products',categoryProducts],['/api/deals',deals],['/api/track',track],['/api/admin',admin],['/api/editorial-automation',editorialAutomation]]);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.ico':'image/x-icon','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.csv':'text/csv; charset=utf-8'};
 const blocked=new Set(['api','lib','content','node_modules','.git']);
 
@@ -511,6 +512,7 @@ const server=http.createServer(async(req,res)=>{
     return reply(res,200,{source:'https://scontavista.it',items:await readPartnerOffers()});
   }
   if(pathname==='/health')return reply(res,200,{ok:true,service:'cosaregalo',environment:process.env.NODE_ENV||'development',uiRelease:'affiliate-20261215',seoRelease:'seo-20261215',seoReady:publicIndexable,publicUrl:canonicalSite||null,assetRevision});
+  if(pathname==='/api/editorial-automation'&&!publicIndexable)return reply(res,404,{error:'UNKNOWN_API'});
   if(handlers.has(pathname))return api(req,res,pathname,url.searchParams);
   if(await handleEditorial(req,res,pathname))return;
   if(pathname.startsWith('/api/'))return reply(res,404,{error:'UNKNOWN_API'});
